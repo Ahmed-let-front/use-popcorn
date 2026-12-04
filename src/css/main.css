@@ -1,0 +1,8 @@
+@import "tailwindcss";
+@layer base {
+  html {
+    font-size: clamp(50%, 62.5%, 75%);
+  }
+}
+@layer components {
+}
