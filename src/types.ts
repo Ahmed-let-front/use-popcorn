@@ -45,3 +45,7 @@ export interface WatchedSummaryProps {
 export interface WatchedListProps {
   watched: WatchedMovie[];
 }
+
+export interface MainProps {
+  children: ReactNode;
+}

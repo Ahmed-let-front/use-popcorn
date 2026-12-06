@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type {
   BoxProps,
   HeaderProps,
+  MainProps,
   Movie,
   MovieListProps,
   ResultsCountProps,
@@ -60,11 +61,17 @@ const tempWatchedData: WatchedMovie[] = [
 
 const Logo = () => {
   return (
-    <div className="flex-row-sm">
-      <span role="img" aria-label="Popcorn logo" className="text-5xl">
+    <div className="flex-row-sm shrink-0">
+      <span
+        role="img"
+        aria-label="Popcorn logo"
+        className="text-4xl md:text-5xl"
+      >
         🍿
       </span>
-      <h1 className="text-4xl font-semibold text-white">usePopcorn</h1>
+      <h1 className="text-3xl md:text-4xl font-semibold text-white">
+        usePopcorn
+      </h1>
     </div>
   );
 };
@@ -75,7 +82,7 @@ const SearchBar = () => {
   return (
     <input
       aria-label="Search movies"
-      className="border-none py-4 px-6 text-3xl rounded-input w-160 smooth-transition text-text bg-primary-light placeholder:text-text-dark focus:outline-none focus:shadow-search focus:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+      className="border-none py-3 px-4 md:py-4 md:px-6 text-2xl md:text-3xl rounded-input w-full md:w-160 max-w-full smooth-transition text-text bg-primary-light placeholder:text-text-dark focus:outline-none focus:shadow-search focus:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
       type="text"
       placeholder="Search movies..."
       value={query}
@@ -86,7 +93,10 @@ const SearchBar = () => {
 
 const ResultsCount = ({ count }: ResultsCountProps) => {
   return (
-    <p className="text-3xl" aria-live="polite">
+    <p
+      className="text-2xl md:text-3xl whitespace-nowrap shrink-0"
+      aria-live="polite"
+    >
       Found <strong>{count}</strong> results
     </p>
   );
@@ -96,12 +106,13 @@ const Header = ({ children }: HeaderProps) => {
   return (
     <header
       aria-label="Site header"
-      className="bg-primary rounded-card p-12 overflow-hidden"
+      className="bg-primary rounded-card p-6 sm:p-8 md:p-12 overflow-hidden"
     >
       <nav
         aria-label="Main navigation"
-        className="flex justify-between items-center"
+        className="flex flex-col gap-4 md:flex-row md:justify-between md:items-center md:gap-6"
       >
+        <Logo />
         {children}
       </nav>
     </header>
@@ -148,7 +159,7 @@ const MovieList = ({ movies }: MovieListProps) => {
           <img src={movie.Poster} alt={`${movie.Title} poster`} />
           <h3>{movie.Title}</h3>
           <div>
-            <p>
+            <p className="whitespace-nowrap">
               <span aria-hidden="true">📔</span>
               <span>{movie.Year}</span>
             </p>
@@ -171,23 +182,25 @@ const WatchedSummary = ({ watched }: WatchedSummaryProps) => {
     <div
       role="region"
       aria-label="Watched movies summary"
-      className="pt-9 px-12 pb-7 rounded-card bg-background-100 shadow-summary"
+      className="pt-8 px-6 pb-6 sm:pt-9 sm:px-8 sm:pb-7 rounded-card bg-background-100 shadow-summary"
     >
-      <h2 className="uppercase text-2xl mb-2">Movies you watched</h2>
+      <h2 className="uppercase text-2xl mb-4 sm:mb-3 pr-10">
+        Movies you watched
+      </h2>
       <div className="flex-row-lg text-2xl font-semibold">
-        <p className="flex-row-sm">
+        <p className="flex-row-sm whitespace-nowrap">
           <span aria-hidden="true">#️⃣</span>
           <span>{watched.length} movies</span>
         </p>
-        <p className="flex-row-sm">
+        <p className="flex-row-sm whitespace-nowrap">
           <span aria-hidden="true">⭐️</span>
           <span>{avgImdbRating}</span>
         </p>
-        <p className="flex-row-sm">
+        <p className="flex-row-sm whitespace-nowrap">
           <span aria-hidden="true">🌟</span>
           <span>{avgUserRating}</span>
         </p>
-        <p className="flex-row-sm">
+        <p className="flex-row-sm whitespace-nowrap">
           <span aria-hidden="true">⏳</span>
           <span>{avgRuntime} min</span>
         </p>
@@ -204,15 +217,15 @@ const WatchedList = ({ watched }: WatchedListProps) => {
           <img src={movie.Poster} alt={`${movie.Title} poster`} />
           <h3>{movie.Title}</h3>
           <div>
-            <p>
+            <p className="whitespace-nowrap">
               <span aria-hidden="true">⭐️</span>
               <span>{movie.imdbRating}</span>
             </p>
-            <p>
+            <p className="whitespace-nowrap">
               <span aria-hidden="true">🌟</span>
               <span>{movie.userRating}</span>
             </p>
-            <p>
+            <p className="whitespace-nowrap">
               <span aria-hidden="true">⏳</span>
               <span>{movie.runtime} min</span>
             </p>
@@ -223,6 +236,17 @@ const WatchedList = ({ watched }: WatchedListProps) => {
   );
 };
 
+const Main = ({ children }: MainProps) => {
+  return (
+    <main
+      aria-label="Movies workspace"
+      className="mt-6 md:mt-10 min-h-[calc(100vh-14.4rem)] lg:h-[calc(100vh-14.4rem)] flex flex-col lg:flex-row gap-6 md:gap-10 items-center lg:items-stretch lg:justify-center"
+    >
+      {children}
+    </main>
+  );
+};
+
 const App = () => {
   const [movies, setMovies] = useState(tempMovieData);
   const [watched, setWatched] = useState(tempWatchedData);
@@ -230,15 +254,11 @@ const App = () => {
   return (
     <>
       <Header>
-        <Logo />
         <SearchBar />
         <ResultsCount count={movies.length} />
       </Header>
 
-      <main
-        aria-label="Movies workspace"
-        className="mt-10 h-[calc(100vh-14.4rem)] flex gap-10 justify-center"
-      >
+      <Main>
         <Box label="Search results">
           <MovieList movies={movies} />
         </Box>
@@ -247,7 +267,7 @@ const App = () => {
           <WatchedSummary watched={watched} />
           <WatchedList watched={watched} />
         </Box>
-      </main>
+      </Main>
     </>
   );
 };
