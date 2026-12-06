@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import type {
+  BoxProps,
   HeaderProps,
   Movie,
   MovieListProps,
   ResultsCountProps,
-  SearchResultsProps,
   ToggleButtonProps,
   WatchedListProps,
   WatchedMovie,
@@ -92,7 +92,7 @@ const ResultsCount = ({ count }: ResultsCountProps) => {
   );
 };
 
-const Header = ({ resultsCount }: HeaderProps) => {
+const Header = ({ children }: HeaderProps) => {
   return (
     <header
       aria-label="Site header"
@@ -102,9 +102,7 @@ const Header = ({ resultsCount }: HeaderProps) => {
         aria-label="Main navigation"
         className="flex justify-between items-center"
       >
-        <Logo />
-        <SearchBar />
-        <ResultsCount count={resultsCount} />
+        {children}
       </nav>
     </header>
   );
@@ -120,6 +118,25 @@ const ToggleButton = ({ isOpen, onToggle, label }: ToggleButtonProps) => {
     >
       {isOpen ? '–' : '+'}
     </button>
+  );
+};
+
+const Box = ({ label, children }: BoxProps) => {
+  const [isOpen, setIsOpen] = useState(true);
+
+  const handleToggle = () => {
+    setIsOpen(open => !open);
+  };
+
+  return (
+    <section className="box" aria-label={label}>
+      <ToggleButton
+        isOpen={isOpen}
+        onToggle={handleToggle}
+        label={label.toLowerCase()}
+      />
+      {isOpen && children}
+    </section>
   );
 };
 
@@ -139,25 +156,6 @@ const MovieList = ({ movies }: MovieListProps) => {
         </li>
       ))}
     </ul>
-  );
-};
-
-const SearchResults = ({ movies }: SearchResultsProps) => {
-  const [isOpen, setIsOpen] = useState(true);
-
-  const handleToggle = () => {
-    setIsOpen(open => !open);
-  };
-
-  return (
-    <section className="box" aria-label="Search results">
-      <ToggleButton
-        isOpen={isOpen}
-        onToggle={handleToggle}
-        label="search results"
-      />
-      {isOpen && <MovieList movies={movies} />}
-    </section>
   );
 };
 
@@ -225,43 +223,30 @@ const WatchedList = ({ watched }: WatchedListProps) => {
   );
 };
 
-const WatchedMovies = () => {
-  const [watched, setWatched] = useState(tempWatchedData);
-  const [isOpen, setIsOpen] = useState(true);
-
-  const handleToggle = () => {
-    setIsOpen(open => !open);
-  };
-
-  return (
-    <section className="box" aria-label="Watched movies">
-      <ToggleButton
-        isOpen={isOpen}
-        onToggle={handleToggle}
-        label="watched movies"
-      />
-      {isOpen && (
-        <>
-          <WatchedSummary watched={watched} />
-          <WatchedList watched={watched} />
-        </>
-      )}
-    </section>
-  );
-};
-
 const App = () => {
   const [movies, setMovies] = useState(tempMovieData);
+  const [watched, setWatched] = useState(tempWatchedData);
 
   return (
     <>
-      <Header resultsCount={movies.length} />
+      <Header>
+        <Logo />
+        <SearchBar />
+        <ResultsCount count={movies.length} />
+      </Header>
+
       <main
         aria-label="Movies workspace"
         className="mt-10 h-[calc(100vh-14.4rem)] flex gap-10 justify-center"
       >
-        <SearchResults movies={movies} />
-        <WatchedMovies />
+        <Box label="Search results">
+          <MovieList movies={movies} />
+        </Box>
+
+        <Box label="Watched movies">
+          <WatchedSummary watched={watched} />
+          <WatchedList watched={watched} />
+        </Box>
       </main>
     </>
   );

@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react';
+
 type ImageUrl = `https://${string}` | `http://${string}`;
 
 export interface Movie {
@@ -14,25 +16,26 @@ export interface WatchedMovie extends Movie {
 }
 
 export interface HeaderProps {
-  resultsCount: number;
+  children: ReactNode;
 }
 
 export interface ResultsCountProps {
   count: number;
 }
 
-export interface MovieListProps {
-  movies: Movie[];
-}
-
-export interface SearchResultsProps {
-  movies: Movie[];
-}
-
 export interface ToggleButtonProps {
   isOpen: boolean;
   label: string;
   onToggle: () => void;
+}
+
+export interface BoxProps {
+  label: string;
+  children: ReactNode;
+}
+
+export interface MovieListProps {
+  movies: Movie[];
 }
 
 export interface WatchedSummaryProps {
