@@ -64,40 +64,58 @@ const App = () => {
 
   return (
     <>
-      <nav className="nav-bar">
-        <div className="logo">
-          <span role="img">🍿</span>
-          <h1>usePopcorn</h1>
-        </div>
-        <input
-          className="search"
-          type="text"
-          placeholder="Search movies..."
-          value={query}
-          onChange={e => setQuery(e.target.value)}
-        />
-        <p className="num-results">
-          Found <strong>{movies.length}</strong> results
-        </p>
-      </nav>
+      <header
+        aria-label="Site header"
+        className="bg-primary rounded-card p-12 overflow-hidden"
+      >
+        <nav
+          aria-label="Main navigation"
+          className="flex justify-between items-center"
+        >
+          <div className="flex-row-sm">
+            <span role="img" aria-label="Popcorn logo" className="text-5xl">
+              🍿
+            </span>
+            <h1 className="text-4xl font-semibold text-white">usePopcorn</h1>
+          </div>
+          <input
+            aria-label="Search movies"
+            className="border-none py-4 px-6 text-3xl rounded-input w-160 smooth-transition text-text bg-primary-light placeholder:text-text-dark focus:outline-none focus:shadow-search focus:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+            type="text"
+            placeholder="Search movies..."
+            value={query}
+            onChange={e => setQuery(e.target.value)}
+          />
+          <p className="text-3xl" aria-live="polite">
+            Found <strong>{movies.length}</strong> results
+          </p>
+        </nav>
+      </header>
 
-      <main className="main">
-        <div className="box">
+      <main
+        aria-label="Movies workspace"
+        className="mt-10 h-[calc(100vh-14.4rem)] flex gap-10 justify-center"
+      >
+        <section className="box" aria-label="Search results">
           <button
             className="btn-toggle"
+            aria-expanded={isOpen1}
+            aria-label={
+              isOpen1 ? 'Collapse search results' : 'Expand search results'
+            }
             onClick={() => setIsOpen1(open => !open)}
           >
             {isOpen1 ? '–' : '+'}
           </button>
           {isOpen1 && (
-            <ul className="list">
+            <ul className="list" aria-label="Movie search results">
               {movies?.map(movie => (
                 <li key={movie.imdbID}>
                   <img src={movie.Poster} alt={`${movie.Title} poster`} />
                   <h3>{movie.Title}</h3>
                   <div>
                     <p>
-                      <span>🗓</span>
+                      <span aria-hidden="true">📔</span>
                       <span>{movie.Year}</span>
                     </p>
                   </div>
@@ -105,55 +123,63 @@ const App = () => {
               ))}
             </ul>
           )}
-        </div>
+        </section>
 
-        <div className="box">
+        <section className="box" aria-label="Watched movies">
           <button
             className="btn-toggle"
+            aria-expanded={isOpen2}
+            aria-label={
+              isOpen2 ? 'Collapse watched movies' : 'Expand watched movies'
+            }
             onClick={() => setIsOpen2(open => !open)}
           >
             {isOpen2 ? '–' : '+'}
           </button>
           {isOpen2 && (
             <>
-              <div className="summary">
-                <h2>Movies you watched</h2>
-                <div>
-                  <p>
-                    <span>#️⃣</span>
+              <div
+                role="region"
+                aria-label="Watched movies summary"
+                className="pt-9 px-12 pb-7 rounded-card bg-background-100 shadow-summary"
+              >
+                <h2 className="uppercase text-2xl mb-2">Movies you watched</h2>
+                <div className="flex-row-lg text-2xl font-semibold">
+                  <p className="flex-row-sm">
+                    <span aria-hidden="true">#️⃣</span>
                     <span>{watched.length} movies</span>
                   </p>
-                  <p>
-                    <span>⭐️</span>
+                  <p className="flex-row-sm">
+                    <span aria-hidden="true">⭐️</span>
                     <span>{avgImdbRating}</span>
                   </p>
-                  <p>
-                    <span>🌟</span>
+                  <p className="flex-row-sm">
+                    <span aria-hidden="true">🌟</span>
                     <span>{avgUserRating}</span>
                   </p>
-                  <p>
-                    <span>⏳</span>
+                  <p className="flex-row-sm">
+                    <span aria-hidden="true">⏳</span>
                     <span>{avgRuntime} min</span>
                   </p>
                 </div>
               </div>
 
-              <ul className="list">
+              <ul className="list" aria-label="Watched movies list">
                 {watched.map(movie => (
                   <li key={movie.imdbID}>
                     <img src={movie.Poster} alt={`${movie.Title} poster`} />
                     <h3>{movie.Title}</h3>
                     <div>
                       <p>
-                        <span>⭐️</span>
+                        <span aria-hidden="true">⭐️</span>
                         <span>{movie.imdbRating}</span>
                       </p>
                       <p>
-                        <span>🌟</span>
+                        <span aria-hidden="true">🌟</span>
                         <span>{movie.userRating}</span>
                       </p>
                       <p>
-                        <span>⏳</span>
+                        <span aria-hidden="true">⏳</span>
                         <span>{movie.runtime} min</span>
                       </p>
                     </div>
@@ -162,7 +188,7 @@ const App = () => {
               </ul>
             </>
           )}
-        </div>
+        </section>
       </main>
     </>
   );

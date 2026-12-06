@@ -41,58 +41,44 @@
 }
 
 @layer base {
-  * {
-    @apply m-0 p-0 box-border;
-  }
-
   html {
     font-size: clamp(50%, 62.5%, 75%);
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-primary) var(--color-background-900);
   }
 
   body {
     @apply font-sans text-text bg-background-900 p-10;
   }
+
+  ::selection {
+    @apply bg-primary text-white;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-primary-light;
+  }
+
+  ::-webkit-scrollbar {
+    @apply w-3 h-3;
+  }
+
+  ::-webkit-scrollbar-track {
+    @apply bg-background-900;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    @apply bg-primary rounded-full;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    @apply bg-primary-light;
+  }
 }
 
 @layer components {
-  .nav-bar {
-    @apply grid grid-cols-3 items-center h-29 px-12 bg-primary rounded-card;
-  }
-
-  .main {
-    @apply mt-10 h-[calc(100vh-14.4rem)] flex gap-10 justify-center;
-  }
-
   .box {
-    @apply w-2xl max-w-2xl bg-background-500 rounded-card overflow-scroll relative;
-  }
-
-  .loader {
-    @apply text-center uppercase text-3xl font-semibold m-20;
-  }
-
-  .error {
-    @apply text-center text-3xl p-20;
-  }
-
-  .logo {
-    @apply flex-row-sm;
-  }
-
-  .logo span {
-    @apply text-5xl;
-  }
-
-  .logo h1 {
-    @apply text-4xl font-semibold text-white;
-  }
-
-  .search {
-    @apply justify-self-center border-none py-4 px-6 text-3xl rounded-input w-160 smooth-transition text-text bg-primary-light placeholder:text-text-dark focus:outline-none focus:shadow-search focus:-translate-y-0.5;
-  }
-
-  .num-results {
-    @apply justify-self-end text-3xl;
+    @apply w-2xl max-w-2xl bg-background-500 rounded-card overflow-auto relative;
   }
 
   .btn-toggle {
@@ -100,7 +86,7 @@
   }
 
   .list {
-    @apply list-none py-3 overflow-scroll;
+    @apply list-none py-3 overflow-auto;
   }
 
   .list-watched {
@@ -131,24 +117,16 @@
     @apply flex-row-sm;
   }
 
+  .loader {
+    @apply text-center uppercase text-3xl font-semibold m-20;
+  }
+
+  .error {
+    @apply text-center text-3xl p-20;
+  }
+
   .btn-delete {
     @apply btn-circle smooth-transition absolute right-10 h-7 bg-red text-background-900 text-sm hover:bg-red-dark;
-  }
-
-  .summary {
-    @apply pt-9 px-12 pb-7 rounded-card bg-background-100 shadow-summary;
-  }
-
-  .summary h2 {
-    @apply uppercase text-2xl mb-2;
-  }
-
-  .summary div {
-    @apply flex-row-lg text-2xl font-semibold;
-  }
-
-  .summary p {
-    @apply flex-row-sm;
   }
 
   .details {
