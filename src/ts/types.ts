@@ -52,11 +52,17 @@ export interface MainProps {
 
 export interface StarRatingProps {
   maxRating?: number;
+  color?: string;
+  size?: number;
+  className?: string;
+  messages?: string[];
+  defaultRating?: number;
+  onChangeMovieRating?(newVal: number): void;
 }
 
 export interface StarProps {
   num: number;
-  full: boolean;
+  children: ReactNode;
   pressed: boolean;
   onRate(): void;
   onHoverIn(): void;
