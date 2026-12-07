@@ -10,7 +10,7 @@ import type {
   WatchedListProps,
   WatchedMovie,
   WatchedSummaryProps,
-} from '../types';
+} from './types';
 
 const tempMovieData: Movie[] = [
   {

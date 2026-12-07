@@ -157,14 +157,6 @@
     @apply flex-row-sm;
   }
 
-  .rating {
-    @apply bg-background-100 rounded-card py-6 px-6 sm:py-8 sm:px-10 mb-3 font-semibold flex flex-col gap-6 sm:gap-10;
-  }
-
-  .btn-add {
-    @apply bg-primary text-text border-none rounded-full text-2xl p-4 font-bold cursor-pointer smooth-transition hover:bg-primary-light;
-  }
-
   .seconds {
     @apply bg-background-100 w-32 rounded-full font-semibold text-center p-1.5 mt-6 sm:mt-10;
   }

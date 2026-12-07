@@ -49,3 +49,16 @@ export interface WatchedListProps {
 export interface MainProps {
   children: ReactNode;
 }
+
+export interface StarRatingProps {
+  maxRating?: number;
+}
+
+export interface StarProps {
+  num: number;
+  full: boolean;
+  pressed: boolean;
+  onRate(): void;
+  onHoverIn(): void;
+  onHoverOut(): void;
+}
