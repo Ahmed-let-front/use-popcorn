@@ -1,12 +1,12 @@
 import type { ReactNode } from 'react';
 
-type ImageUrl = `https://${string}` | `http://${string}`;
+export type Url = `https://${string}` | `http://${string}`;
 
 export interface Movie {
   imdbID: string;
   Title: string;
   Year: string;
-  Poster: ImageUrl;
+  Poster: Url;
 }
 
 export interface HeaderProps {
@@ -53,4 +53,13 @@ export interface StarProps {
   onRate(): void;
   onHoverIn(): void;
   onHoverOut(): void;
+}
+
+export interface ErrorMessageProps {
+  message: string;
+}
+
+export interface SearchBarProps {
+  query: string;
+  onChangeQuery(pram: string): void;
 }

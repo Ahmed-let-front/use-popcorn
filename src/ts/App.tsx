@@ -1,14 +1,17 @@
 import { useEffect, useState } from 'react';
 import type {
   BoxProps,
+  ErrorMessageProps,
   HeaderProps,
   MainProps,
   Movie,
   MovieListProps,
   ResultsCountProps,
+  SearchBarProps,
   ToggleButtonProps,
 } from './types';
 import { API_KEY_OMDB } from './config';
+import { Ajax } from './helpers';
 
 const Logo = () => {
   return (
@@ -27,9 +30,7 @@ const Logo = () => {
   );
 };
 
-const SearchBar = () => {
-  const [query, setQuery] = useState('');
-
+const SearchBar = ({ query, onChangeQuery }: SearchBarProps) => {
   return (
     <input
       aria-label="Search movies"
@@ -37,7 +38,7 @@ const SearchBar = () => {
       type="text"
       placeholder="Search movies..."
       value={query}
-      onChange={e => setQuery(e.target.value)}
+      onChange={e => onChangeQuery(e.target.value)}
     />
   );
 };
@@ -206,34 +207,66 @@ const Loader = () => (
   />
 );
 
+const ErrorMessage = ({ message }: ErrorMessageProps) => {
+  return (
+    <p
+      role="alert"
+      className="font-bold text-3xl absolute -translate-1/2 left-1/2 top-1/2"
+    >
+      {message}
+    </p>
+  );
+};
+
 const App = () => {
+  const tempQuery = 'interstellar';
+
   const [movies, setMovies] = useState<Movie[] | []>([]);
   const [watched, setWatched] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState('');
+  const [query, setQuery] = useState(tempQuery);
+
+  const handleChangeQuery = (newVal: string) => {
+    setQuery(newVal);
+  };
 
   useEffect(() => {
     const fetchMovies = async () => {
-      setIsLoading(true);
-      const res = await fetch(
-        `http://www.omdbapi.com/?apikey=${API_KEY_OMDB}&s=sex`,
-      );
-      const data = await res.json();
-      setMovies(data.Search);
-      setIsLoading(false);
+      try {
+        setIsLoading(true);
+        setError('');
+        const data = await Ajax(
+          `http://www.omdbapi.com/?apikey=${API_KEY_OMDB}&s=${query}`,
+        );
+        setMovies(data.Search);
+      } catch (err) {
+        if (err instanceof Error) setError(err.message);
+        else setError(String(err));
+      } finally {
+        setIsLoading(false);
+      }
     };
+    if (!query.length) {
+      setError('');
+      setMovies([]);
+      return;
+    }
     fetchMovies();
-  }, []);
+  }, [query]);
 
   return (
     <>
       <Header>
-        <SearchBar />
-        <ResultsCount count={movies.length} />
+        <SearchBar query={query} onChangeQuery={handleChangeQuery} />
+        <ResultsCount count={movies.length || 0} />
       </Header>
 
       <Main>
         <Box label="Search results">
-          {isLoading ? <Loader /> : <MovieList movies={movies} />}
+          {isLoading && <Loader />}
+          {!isLoading && !error && <MovieList movies={movies} />}
+          {error && <ErrorMessage message={error} />}
         </Box>
 
         <Box label="Watched movies">
