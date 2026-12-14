@@ -1,63 +1,13 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type {
   BoxProps,
   HeaderProps,
   MainProps,
-  Movie,
   MovieListProps,
   ResultsCountProps,
   ToggleButtonProps,
-  WatchedListProps,
-  WatchedMovie,
-  WatchedSummaryProps,
 } from './types';
-
-const tempMovieData: Movie[] = [
-  {
-    imdbID: 'tt1375666',
-    Title: 'Inception',
-    Year: '2010',
-    Poster:
-      'https://m.media-amazon.com/images/M/MV5BMjAxMzY3NjcxNF5BMl5BanBnXkFtZTcwNTI5OTM0Mw@@._V1_SX300.jpg',
-  },
-  {
-    imdbID: 'tt0133093',
-    Title: 'The Matrix',
-    Year: '1999',
-    Poster:
-      'https://m.media-amazon.com/images/M/MV5BNzQzOTk3OTAtNDQ0Zi00ZTVkLWI0MTEtMDllZjNkYzNjNTc4L2ltYWdlXkEyXkFqcGdeQXVyNjU0OTQ0OTY@._V1_SX300.jpg',
-  },
-  {
-    imdbID: 'tt6751668',
-    Title: 'Parasite',
-    Year: '2019',
-    Poster:
-      'https://m.media-amazon.com/images/M/MV5BYWZjMjk3ZTItODQ2ZC00NTY5LWE0ZDYtZTI3MjcwN2Q5NTVkXkEyXkFqcGdeQXVyODk4OTc3MTY@._V1_SX300.jpg',
-  },
-];
-
-const tempWatchedData: WatchedMovie[] = [
-  {
-    imdbID: 'tt1375666',
-    Title: 'Inception',
-    Year: '2010',
-    Poster:
-      'https://m.media-amazon.com/images/M/MV5BMjAxMzY3NjcxNF5BMl5BanBnXkFtZTcwNTI5OTM0Mw@@._V1_SX300.jpg',
-    runtime: 148,
-    imdbRating: 8.8,
-    userRating: 10,
-  },
-  {
-    imdbID: 'tt0088763',
-    Title: 'Back to the Future',
-    Year: '1985',
-    Poster:
-      'https://m.media-amazon.com/images/M/MV5BZmU0M2Y1OGUtZjIxNi00ZjBkLTg1MjgtOWIyNThiZWIwYjRiXkEyXkFqcGdeQXVyMTQxNzMzNDI@._V1_SX300.jpg',
-    runtime: 116,
-    imdbRating: 8.5,
-    userRating: 9,
-  },
-];
+import { API_KEY_OMDB } from './config';
 
 const Logo = () => {
   return (
@@ -170,13 +120,13 @@ const MovieList = ({ movies }: MovieListProps) => {
   );
 };
 
-const WatchedSummary = ({ watched }: WatchedSummaryProps) => {
+const WatchedSummary = ({ watched }: any) => {
   const average = (arr: number[]): number =>
     arr.reduce((acc, cur, _, arr) => acc + cur / arr.length, 0);
 
-  const avgImdbRating = average(watched.map(movie => movie.imdbRating));
-  const avgUserRating = average(watched.map(movie => movie.userRating));
-  const avgRuntime = average(watched.map(movie => movie.runtime));
+  const avgImdbRating = average(watched.map((movie: any) => movie.imdbRating));
+  const avgUserRating = average(watched.map((movie: any) => movie.userRating));
+  const avgRuntime = average(watched.map((movie: any) => movie.runtime));
 
   return (
     <div
@@ -209,10 +159,10 @@ const WatchedSummary = ({ watched }: WatchedSummaryProps) => {
   );
 };
 
-const WatchedList = ({ watched }: WatchedListProps) => {
+const WatchedList = ({ watched }: any) => {
   return (
     <ul className="list" aria-label="Watched movies list">
-      {watched.map(movie => (
+      {watched.map((movie: any) => (
         <li key={movie.imdbID}>
           <img src={movie.Poster} alt={`${movie.Title} poster`} />
           <h3>{movie.Title}</h3>
@@ -248,8 +198,19 @@ const Main = ({ children }: MainProps) => {
 };
 
 const App = () => {
-  const [movies, setMovies] = useState(tempMovieData);
-  const [watched, setWatched] = useState(tempWatchedData);
+  const [movies, setMovies] = useState([]);
+  const [watched, setWatched] = useState([]);
+
+  useEffect(() => {
+    const fetchMovies = async () => {
+      const res = await fetch(
+        `http://www.omdbapi.com/?apikey=${API_KEY_OMDB}&s=sex`,
+      );
+      const data = await res.json();
+      setMovies(data.Search);
+    };
+    fetchMovies();
+  }, []);
 
   return (
     <>

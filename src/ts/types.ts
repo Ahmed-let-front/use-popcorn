@@ -9,12 +9,6 @@ export interface Movie {
   Poster: ImageUrl;
 }
 
-export interface WatchedMovie extends Movie {
-  runtime: number;
-  imdbRating: number;
-  userRating: number;
-}
-
 export interface HeaderProps {
   children: ReactNode;
 }
@@ -36,14 +30,6 @@ export interface BoxProps {
 
 export interface MovieListProps {
   movies: Movie[];
-}
-
-export interface WatchedSummaryProps {
-  watched: WatchedMovie[];
-}
-
-export interface WatchedListProps {
-  watched: WatchedMovie[];
 }
 
 export interface MainProps {
