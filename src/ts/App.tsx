@@ -3,6 +3,7 @@ import type {
   BoxProps,
   HeaderProps,
   MainProps,
+  Movie,
   MovieListProps,
   ResultsCountProps,
   ToggleButtonProps,
@@ -197,17 +198,28 @@ const Main = ({ children }: MainProps) => {
   );
 };
 
+const Loader = () => (
+  <span
+    role="status"
+    aria-label="Loading"
+    className="size-10 border-5 rounded-full border-l-transparent border-primary animate-spin absolute -translate-1/2 left-1/2 top-1/2"
+  />
+);
+
 const App = () => {
-  const [movies, setMovies] = useState([]);
+  const [movies, setMovies] = useState<Movie[] | []>([]);
   const [watched, setWatched] = useState([]);
+  const [isLoading, setIsLoading] = useState(false);
 
   useEffect(() => {
     const fetchMovies = async () => {
+      setIsLoading(true);
       const res = await fetch(
         `http://www.omdbapi.com/?apikey=${API_KEY_OMDB}&s=sex`,
       );
       const data = await res.json();
       setMovies(data.Search);
+      setIsLoading(false);
     };
     fetchMovies();
   }, []);
@@ -221,7 +233,7 @@ const App = () => {
 
       <Main>
         <Box label="Search results">
-          <MovieList movies={movies} />
+          {isLoading ? <Loader /> : <MovieList movies={movies} />}
         </Box>
 
         <Box label="Watched movies">
