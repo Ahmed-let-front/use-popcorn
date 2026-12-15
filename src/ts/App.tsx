@@ -219,13 +219,11 @@ const ErrorMessage = ({ message }: ErrorMessageProps) => {
 };
 
 const App = () => {
-  const tempQuery = 'interstellar';
-
   const [movies, setMovies] = useState<Movie[] | []>([]);
   const [watched, setWatched] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
-  const [query, setQuery] = useState(tempQuery);
+  const [query, setQuery] = useState('');
 
   const handleChangeQuery = (newVal: string) => {
     setQuery(newVal);
