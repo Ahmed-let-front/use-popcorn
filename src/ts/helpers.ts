@@ -8,8 +8,11 @@ const timeOut = (s: number): Promise<never> =>
     }, s * 1000);
   });
 
-export const Ajax = async (url: Url) => {
-  const res = await Promise.race([fetch(url), timeOut(TIME_OUT_SEC)]);
+export const Ajax = async (url: Url, signal?: AbortSignal) => {
+  const res = await Promise.race([
+    fetch(url, { signal }),
+    timeOut(TIME_OUT_SEC),
+  ]);
   if (!res.ok)
     throw new Error('Something went wrong with data fetching movies');
   const data = await res.json();

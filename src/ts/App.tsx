@@ -19,7 +19,6 @@ import {
 import { API_KEY_OMDB, API_URL_OMBD } from './config';
 import { Ajax } from './helpers';
 import StarRating from './components/starRating';
-import { da } from 'zod/locales';
 
 const Logo = () => {
   return (
@@ -258,6 +257,7 @@ const MovieDetails = ({
 }: MovieDetailsProps) => {
   const [movie, setMovie] = useState<MovieDetails | null>(null);
   const [userRating, setUserRating] = useState(0);
+  const [error, setError] = useState('');
 
   const handleChangeUserRating = (newVal: number) => {
     setUserRating(newVal);
@@ -278,16 +278,41 @@ const MovieDetails = ({
   };
 
   useEffect(() => {
+    const controller = new AbortController();
+
     const getMovieDetails = async () => {
-      const data = await Ajax(
-        `${API_URL_OMBD}/?apikey=${API_KEY_OMDB}&i=${selectedId}`,
-      );
-      const result = MovieDetailsSchema.safeParse(data);
-      if (!result.success) return;
-      setMovie(result.data);
+      try {
+        const data = await Ajax(
+          `${API_URL_OMBD}/?apikey=${API_KEY_OMDB}&i=${selectedId}`,
+          controller.signal,
+        );
+        const result = MovieDetailsSchema.safeParse(data);
+        if (!result.success) return;
+        setMovie(result.data);
+      } catch (err) {
+        if (err instanceof Error && err.name !== 'AbortError') {
+          setError(err.message);
+        }
+      }
     };
     getMovieDetails();
+    return () => {
+      controller.abort();
+    };
   }, [selectedId]);
+
+  useEffect(() => {
+    const title = movie?.Title;
+    if (!title) return;
+    else document.title = `Movie | ${title}`;
+    return () => {
+      document.title = 'usePopcorn';
+    };
+  }, [movie?.Title]);
+
+  if (error) {
+    return <ErrorMessage message={error} />;
+  }
 
   if (!movie) {
     return <Loader />;
@@ -423,17 +448,20 @@ const App = () => {
   };
 
   useEffect(() => {
+    const controller = new AbortController();
+
     const fetchMovies = async () => {
       try {
         setIsLoading(true);
         setError('');
         const data = await Ajax(
           `${API_URL_OMBD}/?apikey=${API_KEY_OMDB}&s=${query}`,
+          controller.signal,
         );
         setMovies(data.Search);
       } catch (err) {
-        if (err instanceof Error) setError(err.message);
-        else setError(String(err));
+        if (err instanceof Error && err.name === 'AbortError') return;
+        setError(err instanceof Error ? err.message : String(err));
       } finally {
         setIsLoading(false);
       }
@@ -444,6 +472,9 @@ const App = () => {
       return;
     }
     fetchMovies();
+    return () => {
+      controller.abort();
+    };
   }, [query]);
 
   return (
