@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { z } from 'zod';
 
 export type Url = `https://${string}` | `http://${string}`;
 
@@ -30,6 +31,7 @@ export interface BoxProps {
 
 export interface MovieListProps {
   movies: Movie[];
+  onChangeSelectedId(pram: string): void;
 }
 
 export interface MainProps {
@@ -52,7 +54,6 @@ export interface StarProps {
   pressed: boolean;
   onRate(): void;
   onHoverIn(): void;
-  onHoverOut(): void;
 }
 
 export interface ErrorMessageProps {
@@ -63,3 +64,22 @@ export interface SearchBarProps {
   query: string;
   onChangeQuery(pram: string): void;
 }
+
+export interface MovieDetailsProps {
+  selectedId: string;
+  onCloseMovie(): void;
+}
+
+export const MovieDetailsSchema = z.object({
+  Title: z.string(),
+  Poster: z.union([z.url(), z.literal('N/A')]),
+  Runtime: z.string(),
+  imdbRating: z.string(),
+  Plot: z.string(),
+  Released: z.string(),
+  Actors: z.string(),
+  Director: z.string(),
+  Genre: z.string(),
+});
+
+export type MovieDetails = z.infer<typeof MovieDetailsSchema>;

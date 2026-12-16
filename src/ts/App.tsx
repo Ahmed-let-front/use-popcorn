@@ -1,17 +1,21 @@
 import { useEffect, useState } from 'react';
-import type {
-  BoxProps,
-  ErrorMessageProps,
-  HeaderProps,
-  MainProps,
-  Movie,
-  MovieListProps,
-  ResultsCountProps,
-  SearchBarProps,
-  ToggleButtonProps,
+import {
+  MovieDetailsSchema,
+  type BoxProps,
+  type ErrorMessageProps,
+  type HeaderProps,
+  type MainProps,
+  type Movie,
+  type MovieDetails,
+  type MovieDetailsProps,
+  type MovieListProps,
+  type ResultsCountProps,
+  type SearchBarProps,
+  type ToggleButtonProps,
 } from './types';
-import { API_KEY_OMDB } from './config';
+import { API_KEY_OMDB, API_URL_OMBD } from './config';
 import { Ajax } from './helpers';
+import StarRating from './components/starRating';
 
 const Logo = () => {
   return (
@@ -74,7 +78,7 @@ const Header = ({ children }: HeaderProps) => {
 const ToggleButton = ({ isOpen, onToggle, label }: ToggleButtonProps) => {
   return (
     <button
-      className="btn-toggle"
+      className="btn-circle absolute top-3 right-3 h-9 sm:h-10 bg-background-900 text-text text-2xl z-10"
       aria-expanded={isOpen}
       aria-label={isOpen ? `Collapse ${label}` : `Expand ${label}`}
       onClick={onToggle}
@@ -92,7 +96,10 @@ const Box = ({ label, children }: BoxProps) => {
   };
 
   return (
-    <section className="box" aria-label={label}>
+    <section
+      className="w-full max-w-2xl max-h-125 flex-none lg:max-h-none bg-background-500 rounded-card overflow-auto relative"
+      aria-label={label}
+    >
       <ToggleButton
         isOpen={isOpen}
         onToggle={handleToggle}
@@ -103,11 +110,11 @@ const Box = ({ label, children }: BoxProps) => {
   );
 };
 
-const MovieList = ({ movies }: MovieListProps) => {
+const MovieList = ({ movies, onChangeSelectedId }: MovieListProps) => {
   return (
     <ul className="list" aria-label="Movie search results">
       {movies.map(movie => (
-        <li key={movie.imdbID}>
+        <li key={movie.imdbID} onClick={() => onChangeSelectedId(movie.imdbID)}>
           <img src={movie.Poster} alt={`${movie.Title} poster`} />
           <h3>{movie.Title}</h3>
           <div>
@@ -218,15 +225,114 @@ const ErrorMessage = ({ message }: ErrorMessageProps) => {
   );
 };
 
+const MovieDetails = ({ selectedId, onCloseMovie }: MovieDetailsProps) => {
+  const [movie, setMovie] = useState<MovieDetails | null>(null);
+
+  useEffect(() => {
+    const getMovieDetails = async () => {
+      const data = await Ajax(
+        `${API_URL_OMBD}/?apikey=${API_KEY_OMDB}&i=${selectedId}`,
+      );
+      const result = MovieDetailsSchema.safeParse(data);
+      if (!result.success) return;
+      setMovie(result.data);
+    };
+    getMovieDetails();
+  }, [selectedId]);
+
+  if (!movie) {
+    console.log(movie);
+    return <Loader />;
+  }
+
+  const {
+    Title: title,
+    Poster: poster,
+    Runtime: runtime,
+    imdbRating,
+    Plot: plot,
+    Released: released,
+    Actors: actors,
+    Director: director,
+    Genre: genre,
+  } = movie;
+
+  const parsedDate = new Date(released);
+  const isoDate = !Number.isNaN(parsedDate.getTime())
+    ? `${parsedDate.getFullYear()}-${String(parsedDate.getMonth() + 1).padStart(2, '0')}-${String(parsedDate.getDate()).padStart(2, '0')}`
+    : undefined;
+
+  return (
+    <article
+      className="leading-snug text-xl sm:text-2xl"
+      aria-labelledby="movie-title"
+    >
+      <header className="flex flex-col sm:flex-row">
+        <button
+          type="button"
+          className="btn-circle absolute top-2.5 left-2.5 h-10 sm:h-12 bg-white text-background-500 shadow-back font-sans text-3xl sm:text-4xl z-10 flex items-center justify-center"
+          onClick={onCloseMovie}
+          aria-label="Close movie details"
+        >
+          &larr;
+        </button>
+
+        <img
+          src={poster}
+          alt={`Poster of ${title} movie`}
+          className="w-full sm:w-1/3"
+        />
+
+        <div className="w-full py-6 px-6 sm:py-10 sm:px-12 bg-background-100 flex flex-col gap-4 sm:gap-6">
+          <h2
+            className="text-3xl sm:text-4xl mb-1.5 leading-tight"
+            id="movie-title"
+          >
+            {title}
+          </h2>
+          <p>
+            <time dateTime={isoDate}>{released}</time> &bull; {runtime}
+          </p>
+          <p>{genre}</p>
+          <p>
+            <span aria-hidden="true">⭐️</span>
+            {imdbRating} IMDb rating
+          </p>
+        </div>
+      </header>
+
+      <div className="p-6 sm:p-10 lg:p-16 flex flex-col gap-5 sm:gap-6">
+        <div className="bg-background-100 rounded-[0.9rem] py-[2rem] px-[2.4rem] mb-[0.8rem] font-semibold flex gap-[2.4rem]">
+          <StarRating maxRating={10} size={24} />
+        </div>
+        <p>
+          <em>{plot}</em>
+        </p>
+        <p>Starring {actors}</p>
+        <footer>
+          <p>Directed by {director}</p>
+        </footer>
+      </div>
+    </article>
+  );
+};
+
 const App = () => {
   const [movies, setMovies] = useState<Movie[] | []>([]);
   const [watched, setWatched] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
   const [query, setQuery] = useState('');
+  const [selectedId, setSelectedId] = useState<null | string>(null);
 
   const handleChangeQuery = (newVal: string) => {
     setQuery(newVal);
+  };
+
+  const handleChangeSelectedId = (newVal: string) => {
+    if (!newVal) return;
+    if (selectedId === newVal) setSelectedId('');
+    else setSelectedId(newVal);
   };
 
   useEffect(() => {
@@ -235,7 +341,7 @@ const App = () => {
         setIsLoading(true);
         setError('');
         const data = await Ajax(
-          `http://www.omdbapi.com/?apikey=${API_KEY_OMDB}&s=${query}`,
+          `${API_URL_OMBD}/?apikey=${API_KEY_OMDB}&s=${query}`,
         );
         setMovies(data.Search);
       } catch (err) {
@@ -245,7 +351,7 @@ const App = () => {
         setIsLoading(false);
       }
     };
-    if (!query.length) {
+    if (query.length < 3) {
       setError('');
       setMovies([]);
       return;
@@ -263,13 +369,28 @@ const App = () => {
       <Main>
         <Box label="Search results">
           {isLoading && <Loader />}
-          {!isLoading && !error && <MovieList movies={movies} />}
+          {!isLoading && !error && (
+            <MovieList
+              movies={movies}
+              onChangeSelectedId={handleChangeSelectedId}
+            />
+          )}
           {error && <ErrorMessage message={error} />}
         </Box>
 
         <Box label="Watched movies">
-          <WatchedSummary watched={watched} />
-          <WatchedList watched={watched} />
+          {selectedId ? (
+            <MovieDetails
+              key={selectedId}
+              selectedId={selectedId}
+              onCloseMovie={() => setSelectedId('')}
+            />
+          ) : (
+            <>
+              <WatchedSummary watched={watched} />
+              <WatchedList watched={watched} />
+            </>
+          )}
         </Box>
       </Main>
     </>
