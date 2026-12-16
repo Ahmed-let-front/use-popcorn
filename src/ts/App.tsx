@@ -278,6 +278,19 @@ const MovieDetails = ({
   };
 
   useEffect(() => {
+    const callBack = (e: KeyboardEvent) => {
+      if (e.code === 'Escape') onChangeSelectedId();
+      console.log('sssss');
+    };
+
+    document.addEventListener('keydown', callBack);
+
+    return () => {
+      document.removeEventListener('keydown', callBack);
+    };
+  }, [onChangeSelectedId]);
+
+  useEffect(() => {
     const controller = new AbortController();
 
     const getMovieDetails = async () => {
@@ -428,18 +441,17 @@ const App = () => {
     setQuery(newVal);
   };
 
+  const handleCloseMovie = () => setSelectedId(null);
+
   const handleChangeSelectedId = (newVal: string) => {
-    if (selectedId === newVal) setSelectedId('');
+    if (selectedId === newVal) setSelectedId(null);
     else setSelectedId(newVal);
   };
 
-  const handleChangeWatched = (newMovie: MovieWatched) => {
+  const handleChangeWatched = (newMovie: MovieWatched) =>
     setWatched(prev => [...prev, newMovie]);
-  };
 
-  const handleClearSelectedId = () => {
-    setSelectedId('');
-  };
+  const handleClearSelectedId = () => setSelectedId(null);
 
   const handleDelMovie = (movieId: string) => {
     setWatched(prev => {
@@ -454,6 +466,7 @@ const App = () => {
       try {
         setIsLoading(true);
         setError('');
+        handleCloseMovie();
         const data = await Ajax(
           `${API_URL_OMBD}/?apikey=${API_KEY_OMDB}&s=${query}`,
           controller.signal,
