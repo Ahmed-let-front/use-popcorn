@@ -3,14 +3,7 @@ import FullStarIcon from '../../assets/star.svg?react';
 import EmptyStarIcon from '../../assets/empty-star.svg?react';
 import type { StarProps, StarRatingProps } from '../types';
 
-const Star = ({
-  num,
-  pressed,
-  onRate,
-  onHoverIn,
-  onHoverOut,
-  children,
-}: StarProps) => {
+const Star = ({ num, pressed, onRate, onHoverIn, children }: StarProps) => {
   return (
     <button
       type="button"
@@ -18,7 +11,6 @@ const Star = ({
       aria-pressed={pressed}
       onClick={onRate}
       onMouseEnter={onHoverIn}
-      onMouseLeave={onHoverOut}
       className="cursor-pointer"
     >
       {children}
@@ -45,7 +37,6 @@ const StarRating = ({
 
   const handleTempRating = (newRating: number) => {
     setTempRating(newRating);
-    onChangeMovieRating?.(newRating);
   };
 
   const stars = Array.from({ length: maxRating }, (_, i) => {
@@ -59,7 +50,6 @@ const StarRating = ({
         pressed={rating >= starNum}
         onRate={() => handleRating(starNum)}
         onHoverIn={() => handleTempRating(starNum)}
-        onHoverOut={() => handleTempRating(0)}
       >
         {full ? (
           <FullStarIcon
@@ -82,8 +72,14 @@ const StarRating = ({
   });
 
   return (
-    <div className={className ? className : 'flex gap-4 items-center'}>
-      <div className="flex gap-2" role="group" aria-label="Star rating">
+    <div
+      className={className ? className : 'flex gap-4 items-center'}
+      onMouseLeave={() => {
+        handleTempRating(0);
+        console.log('ssssss');
+      }}
+    >
+      <div className="flex" role="group" aria-label="Star rating">
         {stars}
       </div>
       <output
@@ -94,7 +90,7 @@ const StarRating = ({
         style={{ color: `${color}`, fontSize: `${size / 1.5}px` }}
       >
         {messages.length === maxRating
-          ? messages[rating ? rating - 1 : tempRating - 1]
+          ? messages[tempRating ? tempRating - 1 : rating - 1]
           : tempRating || rating || ''}
       </output>
     </div>
