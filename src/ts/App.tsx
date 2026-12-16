@@ -39,14 +39,19 @@ const Logo = () => {
 
 const SearchBar = ({ query, onChangeQuery }: SearchBarProps) => {
   return (
-    <input
-      aria-label="Search movies"
-      className="border-none py-3 px-4 md:py-4 md:px-6 text-2xl md:text-3xl rounded-input w-full md:w-160 max-w-full smooth-transition text-text bg-primary-light placeholder:text-text-dark focus:outline-none focus:shadow-search focus:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-      type="text"
-      placeholder="Search movies..."
-      value={query}
-      onChange={e => onChangeQuery(e.target.value)}
-    />
+    <div role="search" className="w-full md:w-160 max-w-full">
+      <label htmlFor="movie-search" className="sr-only">
+        Search movies
+      </label>
+      <input
+        id="movie-search"
+        className="border-none py-3 px-4 md:py-4 md:px-6 text-2xl md:text-3xl rounded-input w-full smooth-transition text-text bg-primary-light placeholder:text-text-dark focus:outline-none focus:shadow-search focus:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+        type="search"
+        placeholder="Search movies..."
+        value={query}
+        onChange={e => onChangeQuery(e.target.value)}
+      />
+    </div>
   );
 };
 
@@ -67,22 +72,26 @@ const Header = ({ children }: HeaderProps) => {
       aria-label="Site header"
       className="bg-primary rounded-card p-6 sm:p-8 md:p-12 overflow-hidden"
     >
-      <nav
-        aria-label="Main navigation"
-        className="flex flex-col gap-4 md:flex-row md:justify-between md:items-center md:gap-6"
-      >
+      <div className="flex flex-col gap-4 md:flex-row md:justify-between md:items-center md:gap-6">
         <Logo />
         {children}
-      </nav>
+      </div>
     </header>
   );
 };
 
-const ToggleButton = ({ isOpen, onToggle, label }: ToggleButtonProps) => {
+const ToggleButton = ({
+  isOpen,
+  onToggle,
+  label,
+  controlsId,
+}: ToggleButtonProps & { controlsId: string }) => {
   return (
     <button
+      type="button"
       className="btn-circle absolute top-3 right-3 h-9 sm:h-10 bg-background-900 text-text text-2xl z-10"
       aria-expanded={isOpen}
+      aria-controls={isOpen ? controlsId : undefined}
       aria-label={isOpen ? `Collapse ${label}` : `Expand ${label}`}
       onClick={onToggle}
     >
@@ -93,6 +102,9 @@ const ToggleButton = ({ isOpen, onToggle, label }: ToggleButtonProps) => {
 
 const Box = ({ label, children }: BoxProps) => {
   const [isOpen, setIsOpen] = useState(true);
+  const slug = label.toLowerCase().replace(/\s+/g, '-');
+  const headingId = `${slug}-title`;
+  const contentId = `${slug}-content`;
 
   const handleToggle = () => {
     setIsOpen(open => !open);
@@ -101,14 +113,18 @@ const Box = ({ label, children }: BoxProps) => {
   return (
     <section
       className="w-full max-w-2xl max-h-125 flex-none lg:max-h-none bg-background-500 rounded-card overflow-auto relative"
-      aria-label={label}
+      aria-labelledby={headingId}
     >
+      <h2 id={headingId} className="sr-only">
+        {label}
+      </h2>
       <ToggleButton
         isOpen={isOpen}
         onToggle={handleToggle}
         label={label.toLowerCase()}
+        controlsId={contentId}
       />
-      {isOpen && children}
+      {isOpen && <div id={contentId}>{children}</div>}
     </section>
   );
 };
@@ -117,15 +133,22 @@ const MovieList = ({ movies, onChangeSelectedId }: MovieListProps) => {
   return (
     <ul className="list" aria-label="Movie search results">
       {movies.map(movie => (
-        <li key={movie.imdbID} onClick={() => onChangeSelectedId(movie.imdbID)}>
-          <img src={movie.Poster} alt={`${movie.Title} poster`} />
-          <h3>{movie.Title}</h3>
-          <div>
-            <p className="whitespace-nowrap">
-              <span aria-hidden="true">📔</span>
-              <span>{movie.Year}</span>
-            </p>
-          </div>
+        <li key={movie.imdbID} className="relative">
+          <img src={movie.Poster} alt="" />
+          <h3>
+            <button
+              type="button"
+              className="text-left cursor-pointer after:absolute after:inset-0"
+              onClick={() => onChangeSelectedId(movie.imdbID)}
+            >
+              {movie.Title}
+            </button>
+          </h3>
+          <p className="whitespace-nowrap">
+            <span aria-hidden="true">📔</span>
+            <span className="sr-only">Release year: </span>
+            <span>{movie.Year}</span>
+          </p>
         </li>
       ))}
     </ul>
@@ -147,14 +170,13 @@ const WatchedSummary = ({ watched }: WatchedProps) => {
   );
 
   return (
-    <div
-      role="region"
-      aria-label="Watched movies summary"
-      className="pt-8 px-6 pb-6 sm:pt-9 sm:px-8 sm:pb-7 rounded-card bg-background-100 shadow-summary"
-    >
-      <h2 className="uppercase text-2xl mb-4 sm:mb-3 pr-10">
+    <section className="pt-8 px-6 pb-6 sm:pt-9 sm:px-8 sm:pb-7 rounded-card bg-background-100 shadow-summary">
+      <h3
+        className="uppercase text-2xl mb-4 sm:mb-3 pr-10"
+        id="watched-movies-heading"
+      >
         Movies you watched
-      </h2>
+      </h3>
       <div className="flex-row-lg text-2xl font-semibold">
         <p className="flex-row-sm whitespace-nowrap">
           <span aria-hidden="true">#️⃣</span>
@@ -162,18 +184,21 @@ const WatchedSummary = ({ watched }: WatchedProps) => {
         </p>
         <p className="flex-row-sm whitespace-nowrap">
           <span aria-hidden="true">⭐️</span>
+          <span className="sr-only">Average IMDb rating: </span>
           <span>{avgImdbRating}</span>
         </p>
         <p className="flex-row-sm whitespace-nowrap">
           <span aria-hidden="true">🌟</span>
+          <span className="sr-only">Average user rating: </span>
           <span>{avgUserRating}</span>
         </p>
         <p className="flex-row-sm whitespace-nowrap">
           <span aria-hidden="true">⏳</span>
+          <span className="sr-only">Average runtime: </span>
           <span>{avgRuntime} min</span>
         </p>
       </div>
-    </div>
+    </section>
   );
 };
 
@@ -183,31 +208,40 @@ const WatchedList = ({
   onChangeSelectedId,
 }: WatchedListProps) => {
   return (
-    <ul className="list" aria-label="Watched movies list">
+    <ul className="list" aria-labelledby="watched-movies-heading">
       {watched.map((movie: MovieWatched) => (
-        <li key={movie.imdbID} onClick={() => onChangeSelectedId(movie.imdbID)}>
-          <img src={movie.poster} alt={`${movie.title} poster`} />
-          <h3>{movie.title}</h3>
+        <li key={movie.imdbID} className="relative">
+          <img src={movie.poster} alt="" />
+          <h4>
+            <button
+              type="button"
+              className="text-left cursor-pointer after:absolute after:inset-0 after:content-['']"
+              onClick={() => onChangeSelectedId(movie.imdbID)}
+            >
+              {movie.title}
+            </button>
+          </h4>
           <div className="relative">
             <p className="whitespace-nowrap">
               <span aria-hidden="true">⭐️</span>
+              <span className="sr-only">IMDb rating: </span>
               <span>{movie.imdbRating}</span>
             </p>
             <p className="whitespace-nowrap">
               <span aria-hidden="true">🌟</span>
+              <span className="sr-only">Your rating: </span>
               <span>{movie.userRating}</span>
             </p>
             <p className="whitespace-nowrap">
               <span aria-hidden="true">⏳</span>
+              <span className="sr-only">Runtime: </span>
               <span>{movie.runtime} min</span>
             </p>
             <button
-              className="btn-circle smooth-transition absolute -right-15 h-7 bg-red text-background-900 text-sm hover:bg-red/80 transition-colors"
-              aria-label="Delete movie"
-              onClick={e => {
-                e.stopPropagation();
-                onDelMovie(movie.imdbID);
-              }}
+              type="button"
+              className="btn-circle smooth-transition absolute -right-15 z-10 h-7 bg-red text-background-900 text-sm hover:bg-red/80 transition-colors"
+              aria-label={`Delete ${movie.title}`}
+              onClick={() => onDelMovie(movie.imdbID)}
             >
               X
             </button>
@@ -232,9 +266,10 @@ const Main = ({ children }: MainProps) => {
 const Loader = () => (
   <span
     role="status"
-    aria-label="Loading"
     className="size-10 border-5 rounded-full border-l-transparent border-primary animate-spin absolute -translate-1/2 left-1/2 top-1/2"
-  />
+  >
+    <span className="sr-only">Loading...</span>
+  </span>
 );
 
 const ErrorMessage = ({ message }: ErrorMessageProps) => {
@@ -250,7 +285,6 @@ const ErrorMessage = ({ message }: ErrorMessageProps) => {
 
 const MovieDetails = ({
   selectedId,
-  onChangeSelectedId,
   onChangeWatched,
   onCloseMovie,
   watched,
@@ -264,13 +298,13 @@ const MovieDetails = ({
   };
 
   const handleAddToList = () => {
-    onChangeSelectedId();
+    onCloseMovie();
     const regex = /\d+(?:\.\d+)?(?=\D*$)/;
     const movieWatched: MovieWatched = {
       title: title,
       poster: poster,
       imdbID: selectedId,
-      runtime: Number(runtime.match(regex)?.[0]) ?? 0,
+      runtime: Number(runtime.match(regex)?.[0] ?? 0),
       userRating: userRating,
       imdbRating: +imdbRating,
     };
@@ -279,8 +313,7 @@ const MovieDetails = ({
 
   useEffect(() => {
     const callBack = (e: KeyboardEvent) => {
-      if (e.code === 'Escape') onChangeSelectedId();
-      console.log('sssss');
+      if (e.code === 'Escape') onCloseMovie();
     };
 
     document.addEventListener('keydown', callBack);
@@ -288,7 +321,7 @@ const MovieDetails = ({
     return () => {
       document.removeEventListener('keydown', callBack);
     };
-  }, [onChangeSelectedId]);
+  }, [onCloseMovie]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -300,7 +333,10 @@ const MovieDetails = ({
           controller.signal,
         );
         const result = MovieDetailsSchema.safeParse(data);
-        if (!result.success) return;
+        if (!result.success) {
+          setError('Failed to load movie details');
+          return;
+        }
         setMovie(result.data);
       } catch (err) {
         if (err instanceof Error && err.name !== 'AbortError') {
@@ -373,12 +409,12 @@ const MovieDetails = ({
         />
 
         <div className="w-full py-6 px-6 sm:py-10 sm:px-12 bg-background-100 flex flex-col gap-4 sm:gap-6">
-          <h2
+          <h3
             className="text-3xl sm:text-4xl mb-1.5 leading-tight"
             id="movie-title"
           >
             {title}
-          </h2>
+          </h3>
           <p>
             <time dateTime={isoDate}>{released}</time> &bull; {runtime}
           </p>
@@ -417,11 +453,10 @@ const MovieDetails = ({
           )}
         </div>
 
-        <p>
-          <em>{plot}</em>
-        </p>
-        <p>Starring {actors}</p>
+        <p className="italic">{plot}</p>
+
         <footer>
+          <p>Starring {actors}</p>
           <p>Directed by {director}</p>
         </footer>
       </div>
@@ -437,9 +472,7 @@ const App = () => {
   const [query, setQuery] = useState('');
   const [selectedId, setSelectedId] = useState<null | string>(null);
 
-  const handleChangeQuery = (newVal: string) => {
-    setQuery(newVal);
-  };
+  const handleChangeQuery = (newVal: string) => setQuery(newVal);
 
   const handleCloseMovie = () => setSelectedId(null);
 
@@ -450,8 +483,6 @@ const App = () => {
 
   const handleChangeWatched = (newMovie: MovieWatched) =>
     setWatched(prev => [...prev, newMovie]);
-
-  const handleClearSelectedId = () => setSelectedId(null);
 
   const handleDelMovie = (movieId: string) => {
     setWatched(prev => {
@@ -485,6 +516,7 @@ const App = () => {
       return;
     }
     fetchMovies();
+
     return () => {
       controller.abort();
     };
@@ -514,9 +546,8 @@ const App = () => {
             <MovieDetails
               key={selectedId}
               selectedId={selectedId}
-              onChangeSelectedId={handleClearSelectedId}
               onChangeWatched={handleChangeWatched}
-              onCloseMovie={() => setSelectedId('')}
+              onCloseMovie={handleCloseMovie}
               watched={watched}
             />
           ) : (

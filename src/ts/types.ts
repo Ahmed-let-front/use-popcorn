@@ -69,7 +69,6 @@ export interface MovieDetailsProps {
   selectedId: string;
   watched: MovieWatched[];
   onChangeWatched(pram: MovieWatched): void;
-  onChangeSelectedId(): void;
   onCloseMovie(): void;
 }
 
