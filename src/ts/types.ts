@@ -92,7 +92,7 @@ export type MovieDetails = z.infer<typeof MovieDetailsSchema>;
 export interface MovieWatched {
   imdbRating: number;
   userRating: number;
-  runtime: number;
+  runtime: number | null;
   title: string;
   imdbID: string;
   poster: Url | 'N/A';

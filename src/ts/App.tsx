@@ -166,9 +166,8 @@ const WatchedSummary = ({ watched }: WatchedProps) => {
     watched.map((movie: MovieWatched) => movie.userRating),
   );
   const avgRuntime = average(
-    watched.map((movie: MovieWatched) => movie.runtime),
+    watched.map(movie => movie.runtime).filter((r): r is number => r !== null),
   );
-
   return (
     <section className="pt-8 px-6 pb-6 sm:pt-9 sm:px-8 sm:pb-7 rounded-card bg-background-100 shadow-summary">
       <h3
@@ -235,7 +234,9 @@ const WatchedList = ({
             <p className="whitespace-nowrap">
               <span aria-hidden="true">⏳</span>
               <span className="sr-only">Runtime: </span>
-              <span>{movie.runtime} min</span>
+              <span>
+                {movie.runtime !== null ? `${movie.runtime} min` : 'N/A'}
+              </span>
             </p>
             <button
               type="button"
@@ -300,11 +301,12 @@ const MovieDetails = ({
   const handleAddToList = () => {
     onCloseMovie();
     const regex = /\d+(?:\.\d+)?(?=\D*$)/;
+    const matched = runtime.match(regex)?.[0];
     const movieWatched: MovieWatched = {
       title: title,
       poster: poster,
       imdbID: selectedId,
-      runtime: Number(runtime.match(regex)?.[0] ?? 0),
+      runtime: matched ? Number(matched) : null,
       userRating: userRating,
       imdbRating: +imdbRating,
     };
