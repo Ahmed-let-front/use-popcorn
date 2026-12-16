@@ -234,9 +234,7 @@ const WatchedList = ({
             <p className="whitespace-nowrap">
               <span aria-hidden="true">⏳</span>
               <span className="sr-only">Runtime: </span>
-              <span>
-                {movie.runtime !== null ? `${movie.runtime} min` : 'N/A'}
-              </span>
+              <span>{movie.runtime ? `${movie.runtime} min` : 'N/A'}</span>
             </p>
             <button
               type="button"
