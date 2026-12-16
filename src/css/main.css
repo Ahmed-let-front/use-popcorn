@@ -94,7 +94,7 @@
   }
 
   .list div {
-    @apply flex-row-lg min-w-0;
+    @apply flex-row-lg w-fit;
   }
 
   .list p {

@@ -9,13 +9,17 @@ import {
   type MovieDetails,
   type MovieDetailsProps,
   type MovieListProps,
+  type MovieWatched,
   type ResultsCountProps,
   type SearchBarProps,
   type ToggleButtonProps,
+  type WatchedListProps,
+  type WatchedProps,
 } from './types';
 import { API_KEY_OMDB, API_URL_OMBD } from './config';
 import { Ajax } from './helpers';
 import StarRating from './components/starRating';
+import { da } from 'zod/locales';
 
 const Logo = () => {
   return (
@@ -129,13 +133,19 @@ const MovieList = ({ movies, onChangeSelectedId }: MovieListProps) => {
   );
 };
 
-const WatchedSummary = ({ watched }: any) => {
+const WatchedSummary = ({ watched }: WatchedProps) => {
   const average = (arr: number[]): number =>
-    arr.reduce((acc, cur, _, arr) => acc + cur / arr.length, 0);
+    +arr.reduce((acc, cur, _, arr) => acc + cur / arr.length, 0).toFixed(2);
 
-  const avgImdbRating = average(watched.map((movie: any) => movie.imdbRating));
-  const avgUserRating = average(watched.map((movie: any) => movie.userRating));
-  const avgRuntime = average(watched.map((movie: any) => movie.runtime));
+  const avgImdbRating = average(
+    watched.map((movie: MovieWatched) => movie.imdbRating),
+  );
+  const avgUserRating = average(
+    watched.map((movie: MovieWatched) => movie.userRating),
+  );
+  const avgRuntime = average(
+    watched.map((movie: MovieWatched) => movie.runtime),
+  );
 
   return (
     <div
@@ -168,14 +178,18 @@ const WatchedSummary = ({ watched }: any) => {
   );
 };
 
-const WatchedList = ({ watched }: any) => {
+const WatchedList = ({
+  watched,
+  onDelMovie,
+  onChangeSelectedId,
+}: WatchedListProps) => {
   return (
     <ul className="list" aria-label="Watched movies list">
-      {watched.map((movie: any) => (
-        <li key={movie.imdbID}>
-          <img src={movie.Poster} alt={`${movie.Title} poster`} />
-          <h3>{movie.Title}</h3>
-          <div>
+      {watched.map((movie: MovieWatched) => (
+        <li key={movie.imdbID} onClick={() => onChangeSelectedId(movie.imdbID)}>
+          <img src={movie.poster} alt={`${movie.title} poster`} />
+          <h3>{movie.title}</h3>
+          <div className="relative">
             <p className="whitespace-nowrap">
               <span aria-hidden="true">⭐️</span>
               <span>{movie.imdbRating}</span>
@@ -188,6 +202,16 @@ const WatchedList = ({ watched }: any) => {
               <span aria-hidden="true">⏳</span>
               <span>{movie.runtime} min</span>
             </p>
+            <button
+              className="btn-circle smooth-transition absolute -right-15 h-7 bg-red text-background-900 text-sm hover:bg-red/80 transition-colors"
+              aria-label="Delete movie"
+              onClick={e => {
+                e.stopPropagation();
+                onDelMovie(movie.imdbID);
+              }}
+            >
+              X
+            </button>
           </div>
         </li>
       ))}
@@ -225,8 +249,33 @@ const ErrorMessage = ({ message }: ErrorMessageProps) => {
   );
 };
 
-const MovieDetails = ({ selectedId, onCloseMovie }: MovieDetailsProps) => {
+const MovieDetails = ({
+  selectedId,
+  onChangeSelectedId,
+  onChangeWatched,
+  onCloseMovie,
+  watched,
+}: MovieDetailsProps) => {
   const [movie, setMovie] = useState<MovieDetails | null>(null);
+  const [userRating, setUserRating] = useState(0);
+
+  const handleChangeUserRating = (newVal: number) => {
+    setUserRating(newVal);
+  };
+
+  const handleAddToList = () => {
+    onChangeSelectedId();
+    const regex = /\d+(?:\.\d+)?(?=\D*$)/;
+    const movieWatched: MovieWatched = {
+      title: title,
+      poster: poster,
+      imdbID: selectedId,
+      runtime: Number(runtime.match(regex)?.[0]) ?? 0,
+      userRating: userRating,
+      imdbRating: +imdbRating,
+    };
+    onChangeWatched(movieWatched);
+  };
 
   useEffect(() => {
     const getMovieDetails = async () => {
@@ -241,7 +290,6 @@ const MovieDetails = ({ selectedId, onCloseMovie }: MovieDetailsProps) => {
   }, [selectedId]);
 
   if (!movie) {
-    console.log(movie);
     return <Loader />;
   }
 
@@ -253,9 +301,12 @@ const MovieDetails = ({ selectedId, onCloseMovie }: MovieDetailsProps) => {
     Plot: plot,
     Released: released,
     Actors: actors,
+    imdbID,
     Director: director,
     Genre: genre,
   } = movie;
+
+  const movieInWatched = watched.find(movie => movie.imdbID === imdbID);
 
   const parsedDate = new Date(released);
   const isoDate = !Number.isNaN(parsedDate.getTime())
@@ -302,9 +353,32 @@ const MovieDetails = ({ selectedId, onCloseMovie }: MovieDetailsProps) => {
       </header>
 
       <div className="p-6 sm:p-10 lg:p-16 flex flex-col gap-5 sm:gap-6">
-        <div className="bg-background-100 rounded-[0.9rem] py-[2rem] px-[2.4rem] mb-[0.8rem] font-semibold flex gap-[2.4rem]">
-          <StarRating maxRating={10} size={24} />
+        <div className="bg-background-100 rounded-[0.9rem] py-[2rem] px-[2.4rem] mb-[0.8rem] font-semibold flex flex-col items-center gap-[2.4rem]">
+          {movieInWatched ? (
+            <p>
+              You rated with movie {movieInWatched.userRating}
+              <span aria-hidden="true">⭐️</span>
+            </p>
+          ) : (
+            <>
+              <StarRating
+                maxRating={10}
+                size={24}
+                onChangeMovieRating={handleChangeUserRating}
+              />
+              {userRating > 0 && (
+                <button
+                  type="button"
+                  onClick={handleAddToList}
+                  className="w-full bg-primary hover:bg-primary-light text-white font-bold text-2xl py-4 px-6 rounded-full border-none cursor-pointer smooth-transition"
+                >
+                  + Add to list
+                </button>
+              )}
+            </>
+          )}
         </div>
+
         <p>
           <em>{plot}</em>
         </p>
@@ -319,7 +393,7 @@ const MovieDetails = ({ selectedId, onCloseMovie }: MovieDetailsProps) => {
 
 const App = () => {
   const [movies, setMovies] = useState<Movie[] | []>([]);
-  const [watched, setWatched] = useState([]);
+  const [watched, setWatched] = useState<MovieWatched[] | []>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
   const [query, setQuery] = useState('');
@@ -330,9 +404,22 @@ const App = () => {
   };
 
   const handleChangeSelectedId = (newVal: string) => {
-    if (!newVal) return;
     if (selectedId === newVal) setSelectedId('');
     else setSelectedId(newVal);
+  };
+
+  const handleChangeWatched = (newMovie: MovieWatched) => {
+    setWatched(prev => [...prev, newMovie]);
+  };
+
+  const handleClearSelectedId = () => {
+    setSelectedId('');
+  };
+
+  const handleDelMovie = (movieId: string) => {
+    setWatched(prev => {
+      return prev.filter(movie => movie.imdbID !== movieId);
+    });
   };
 
   useEffect(() => {
@@ -383,12 +470,19 @@ const App = () => {
             <MovieDetails
               key={selectedId}
               selectedId={selectedId}
+              onChangeSelectedId={handleClearSelectedId}
+              onChangeWatched={handleChangeWatched}
               onCloseMovie={() => setSelectedId('')}
+              watched={watched}
             />
           ) : (
             <>
               <WatchedSummary watched={watched} />
-              <WatchedList watched={watched} />
+              <WatchedList
+                watched={watched}
+                onDelMovie={handleDelMovie}
+                onChangeSelectedId={handleChangeSelectedId}
+              />
             </>
           )}
         </Box>

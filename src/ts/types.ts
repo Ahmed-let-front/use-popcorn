@@ -7,7 +7,7 @@ export interface Movie {
   imdbID: string;
   Title: string;
   Year: string;
-  Poster: Url;
+  Poster: Url | 'N/A';
 }
 
 export interface HeaderProps {
@@ -67,19 +67,43 @@ export interface SearchBarProps {
 
 export interface MovieDetailsProps {
   selectedId: string;
+  watched: MovieWatched[];
+  onChangeWatched(pram: MovieWatched): void;
+  onChangeSelectedId(): void;
   onCloseMovie(): void;
 }
 
 export const MovieDetailsSchema = z.object({
   Title: z.string(),
-  Poster: z.union([z.url(), z.literal('N/A')]),
+  Poster: z
+    .union([z.url(), z.literal('N/A')])
+    .transform(val => val as Url | 'N/A'),
   Runtime: z.string(),
   imdbRating: z.string(),
   Plot: z.string(),
   Released: z.string(),
+  imdbID: z.string(),
   Actors: z.string(),
   Director: z.string(),
   Genre: z.string(),
 });
 
 export type MovieDetails = z.infer<typeof MovieDetailsSchema>;
+
+export interface MovieWatched {
+  imdbRating: number;
+  userRating: number;
+  runtime: number;
+  title: string;
+  imdbID: string;
+  poster: Url | 'N/A';
+}
+
+export interface WatchedProps {
+  watched: MovieWatched[];
+}
+
+export interface WatchedListProps extends WatchedProps {
+  onDelMovie(pram: string): void;
+  onChangeSelectedId(pram: string): void;
+}
