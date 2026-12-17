@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "type": "module",
   "author": "ahmed-yasser",
-  "license": "ISC",
+  "license": "MIT",
   "scripts": {
     "start": "vite",
     "build": "tsc -b && vite build",
