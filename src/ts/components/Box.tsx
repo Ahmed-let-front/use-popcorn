@@ -12,7 +12,7 @@ const Box = ({ label, children }: BoxProps) => {
 
   return (
     <section
-      className="w-full max-w-2xl flex-1 bg-background-500 rounded-card overflow-auto relative"
+      className="w-full max-w-2xl flex-1 min-h-0 bg-background-500 rounded-card overflow-auto relative"
       aria-labelledby={headingId}
     >
       <h2 id={headingId} className="sr-only">
