@@ -2,6 +2,8 @@
 
 A responsive movie search and watchedList application built with React, TypeScript, Tailwind CSS, and Zod. Users can search movies via the OMDb API, view full movie details, rate films they have watched, track viewing stats, persist their watched list in **localStorage** across sessions, and rely on runtime schema validation to prevent malformed API data issues.
 
+![Hero](docs/hero.png)
+
 ## Links
 
 - **Live Demo:** [https://ahmed-let-front.github.io/use-popcorn/](https://ahmed-let-front.github.io/use-popcorn/)
@@ -27,6 +29,8 @@ npm run deploy
 The `predeploy` script runs `npm run build` automatically before publishing, then pushes the contents of `dist/` to the `gh-pages` branch. Make sure GitHub Pages is configured to serve from the `gh-pages` branch, and that the `base` value in `vite.config.ts` matches the repository name.
 
 ## Performance
+
+![Lighthouse](docs/lighthouse.png)
 
 ## Credits & AI Collaboration
 
@@ -60,6 +64,8 @@ The application follows a modular, component-driven architecture orchestrated by
 | `WatchedList.tsx`                       | Lists watched movies and handles removing entries.                                           |
 | `helpers.ts` / `config.ts` / `types.ts` | Shared HTTP request helper, OMDb API config, and TypeScript/Zod schemas.                     |
 
+![Architecture Flowchart](docs/flowChartArc.png)
+
 ### High-Level Modules
 
 - **Application Shell (`main.tsx`, `App.tsx`, `Main.tsx`, `Box.tsx`, `Header.tsx`, `Logo.tsx`)**: Entry point, top-level state orchestration, and reusable layout containers.
@@ -71,6 +77,8 @@ The application follows a modular, component-driven architecture orchestrated by
 ## Logic Flow
 
 The flowchart below outlines runtime execution, query guards, request abortion, Zod validation, selection/close behavior, `localStorage` sync, and watchedList updates.
+
+![Logic Flowchart](docs/flowChartLogic.png)
 
 ## Project Structure
 
