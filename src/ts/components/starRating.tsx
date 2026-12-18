@@ -76,7 +76,6 @@ const StarRating = ({
       className={className ? className : 'flex gap-4 items-center'}
       onMouseLeave={() => {
         handleTempRating(0);
-        console.log('ssssss');
       }}
     >
       <div className="flex" role="group" aria-label="Star rating">
