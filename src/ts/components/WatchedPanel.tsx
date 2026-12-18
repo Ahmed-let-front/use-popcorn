@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { MovieWatched } from '../types';
 import MovieDetails from './MovieDetails';
 import WatchedSummary from './WatchedSummary';
@@ -15,10 +15,22 @@ const WatchedPanel = ({
   onSelect,
   onCloseMovie,
 }: WatchedPanelProps) => {
-  const [watched, setWatched] = useState<MovieWatched[]>([]);
+  const [watched, setWatched] = useState<MovieWatched[]>(() => {
+    const storedVal = localStorage.getItem('watchedList');
+    return storedVal ? JSON.parse(storedVal) : [];
+  });
 
-  const addWatched = (movie: MovieWatched) =>
+  const addWatched = (movie: MovieWatched) => {
     setWatched(prev => [...prev, movie]);
+  };
+
+  const handleAddWatchedListInLocalStorge = (watchedList: MovieWatched[]) => {
+    localStorage.setItem('watchedList', JSON.stringify(watchedList));
+  };
+
+  useEffect(() => {
+    handleAddWatchedListInLocalStorge(watched);
+  }, [watched]);
 
   const removeWatched = (id: string) =>
     setWatched(prev => prev.filter(movie => movie.imdbID !== id));

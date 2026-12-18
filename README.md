@@ -1,8 +1,6 @@
 # usePopcorn
 
-A responsive movie search and watchedList application built with React, TypeScript, Tailwind CSS, and Zod. Users can search movies via the OMDb API, view full movie details, rate films they have watched, track viewing stats, and rely on runtime schema validation to prevent malformed API data issues.
-
-![App Preview](docs/hero.png)
+A responsive movie search and watchedList application built with React, TypeScript, Tailwind CSS, and Zod. Users can search movies via the OMDb API, view full movie details, rate films they have watched, track viewing stats, persist their watched list in **localStorage** across sessions, and rely on runtime schema validation to prevent malformed API data issues.
 
 ## Links
 
@@ -13,6 +11,7 @@ A responsive movie search and watchedList application built with React, TypeScri
 
 - **Live movie search:** Searches the OMDb API as the user types (starting from 3 characters) with request cancellation via `AbortController` and new-query selection reset.
 - **Movie details & ratings:** Displays detailed metadata, syncs `document.title` with cleanup, and lets users rate movies and manage their watched list.
+- **Persistent watched list:** Saves and restores watched movies in **localStorage** across browser sessions using lazy state initialization and `useEffect` synchronization.
 - **Runtime schema validation:** Validates incoming OMDb API responses at runtime using **Zod** before updating application state.
 - **WatchedList statistics:** Calculates average IMDb ratings, user ratings, and total/average runtime across watched movies.
 - **Responsive layout:** Adapts cleanly across mobile, tablet, and desktop screens using Tailwind CSS.
@@ -28,8 +27,6 @@ npm run deploy
 The `predeploy` script runs `npm run build` automatically before publishing, then pushes the contents of `dist/` to the `gh-pages` branch. Make sure GitHub Pages is configured to serve from the `gh-pages` branch, and that the `base` value in `vite.config.ts` matches the repository name.
 
 ## Performance
-
-![Lighthouse Score](docs/lighthouse.png)
 
 ## Credits & AI Collaboration
 
@@ -48,42 +45,32 @@ The `predeploy` script runs `npm run build` automatically before publishing, the
 
 ## Architecture
 
-The application is organized into modular React components coordinated by `App.tsx`, separating search results, movie details and rating, watched-list management, and shared runtime utilities (`helpers.ts`, `config.ts`, `types.ts`).
+The application follows a modular, component-driven architecture orchestrated by `App.tsx`, separating UI layout, search/details flows, watched-list management (with `localStorage` persistence), and shared runtime utilities (`helpers.ts`, `config.ts`, `types.ts`).
 
-| Component / File                        | Responsibility                                                                    |
-| --------------------------------------- | --------------------------------------------------------------------------------- |
-| `App.tsx`                               | Holds core search, selection, loading, and error state; orchestrates flows.       |
-| `SearchBar.tsx`                         | Captures and updates the search query input.                                      |
-| `SearchResults.tsx`                     | Renders loading, error, or search result list states.                             |
-| `MovieList.tsx`                         | Displays matching movies and triggers movie selection.                            |
-| `MovieDetails.tsx`                      | Fetches movie details, validates with Zod, syncs `document.title`, handles close. |
-| `starRating.tsx`                        | Interactive star rating control for user ratings.                                 |
-| `WatchedPanel.tsx`                      | Manages watched movies state and renders details, summary, and watched list.      |
-| `WatchedSummary.tsx`                    | Computes and displays average ratings and runtime statistics.                     |
-| `WatchedList.tsx`                       | Lists watched movies and handles removing entries.                                |
-| `helpers.ts` / `config.ts` / `types.ts` | Shared HTTP request helper, OMDb API config, and TypeScript/Zod schemas.          |
-
-## Architecture
-
-The application follows a modular, component-driven architecture orchestrated by `App.tsx`, separating UI layout, search/details flows, watched-list state, and shared API utilities.
-
-![usePopcorn Architecture Diagram](docs/flowChartArc.png)
+| Component / File                        | Responsibility                                                                               |
+| --------------------------------------- | -------------------------------------------------------------------------------------------- |
+| `App.tsx`                               | Holds core search, selection, loading, and error state; orchestrates flows.                  |
+| `SearchBar.tsx`                         | Captures and updates the search query input.                                                 |
+| `SearchResults.tsx`                     | Renders loading, error, or search result list states.                                        |
+| `MovieList.tsx`                         | Displays matching movies and triggers movie selection.                                       |
+| `MovieDetails.tsx`                      | Fetches movie details, validates with Zod, syncs `document.title`, handles close.            |
+| `StarRating.tsx`                        | Interactive star rating control for user ratings.                                            |
+| `WatchedPanel.tsx`                      | Manages watched movies state (persisted to `localStorage`), details, summary, and list view. |
+| `WatchedSummary.tsx`                    | Computes and displays average ratings and runtime statistics.                                |
+| `WatchedList.tsx`                       | Lists watched movies and handles removing entries.                                           |
+| `helpers.ts` / `config.ts` / `types.ts` | Shared HTTP request helper, OMDb API config, and TypeScript/Zod schemas.                     |
 
 ### High-Level Modules
 
 - **Application Shell (`main.tsx`, `App.tsx`, `Main.tsx`, `Box.tsx`, `Header.tsx`, `Logo.tsx`)**: Entry point, top-level state orchestration, and reusable layout containers.
 - **Movie Search (`SearchBar.tsx`, `SearchResults.tsx`, `MovieList.tsx`, `Loader.tsx`, `ErrorMessage.tsx`)**: Handles user search queries, loading/error states, and displaying results from the OMDb API.
 - **Details & Rating (`MovieDetails.tsx`, `StarRating.tsx`)**: Fetches and validates detailed movie metadata, manages user star ratings, and updates the watched list.
-- **Watched Movies (`WatchedPanel.tsx`, `WatchedSummary.tsx`, `WatchedList.tsx`, `ToggleButton.tsx`)**: Displays saved movies, aggregate viewing statistics, and collapsible panel controls.
+- **Watched Movies (`WatchedPanel.tsx`, `WatchedSummary.tsx`, `WatchedList.tsx`, `ToggleButton.tsx`)**: Displays saved movies synced with `localStorage`, aggregate viewing statistics, and collapsible panel controls.
 - **Shared Runtime (`types.ts`, `config.ts`, `helpers.ts`)**: Centralizes TypeScript schemas, API endpoint configuration, and HTTP request helpers interacting with the **OMDb API**.
-
----
 
 ## Logic Flow
 
-The flowchart below outlines runtime execution, query guards, request abortion, Zod validation, selection/close behavior, and watchedList updates.
-
-![Logic Flowchart](docs/flowChartLogic.png)
+The flowchart below outlines runtime execution, query guards, request abortion, Zod validation, selection/close behavior, `localStorage` sync, and watchedList updates.
 
 ## Project Structure
 
@@ -174,4 +161,4 @@ export default defineConfig({
 
 ---
 
-Created by **Ahmed Yasser** ❤️ Search movies, view IMDb ratings and details, rate watched films, and manage a watchedList with React, TypeScript, Tailwind CSS, and Zod runtime validation.
+Created by **Ahmed Yasser** ❤️ Search movies, view IMDb ratings and details, rate watched films, and manage a persistent watchedList in `localStorage` with React, TypeScript, Tailwind CSS, and Zod runtime validation.
