@@ -1,32 +1,165 @@
-# React + TypeScript + Vite
+# usePopcorn
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+A responsive movie search and watchedList application built with React, TypeScript, Tailwind CSS, and Zod. Users can search movies via the OMDb API, view full movie details, rate films they have watched, track viewing stats, and rely on runtime schema validation to prevent malformed API data issues.
 
-Currently, two official plugins are available:
+![App Preview](docs/hero.png)
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Links
 
-## React Compiler
+- **Live Demo:** [https://ahmed-let-front.github.io/use-popcorn/](https://ahmed-let-front.github.io/use-popcorn/)
+- **Course Reference:** Jonas Schmedtmann's React Course (app concept and original UI design adapted to Tailwind CSS)
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Features
 
-## Expanding the Oxlint configuration
+- **Live movie search:** Searches the OMDb API as the user types (starting from 3 characters) with request cancellation via `AbortController` and new-query selection reset.
+- **Movie details & ratings:** Displays detailed metadata, syncs `document.title` with cleanup, and lets users rate movies and manage their watched list.
+- **Runtime schema validation:** Validates incoming OMDb API responses at runtime using **Zod** before updating application state.
+- **WatchedList statistics:** Calculates average IMDb ratings, user ratings, and total/average runtime across watched movies.
+- **Responsive layout:** Adapts cleanly across mobile, tablet, and desktop screens using Tailwind CSS.
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
+## Deployment
 
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+The project is deployed to GitHub Pages using the `gh-pages` package.
+
+```bash
+npm run deploy
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+The `predeploy` script runs `npm run build` automatically before publishing, then pushes the contents of `dist/` to the `gh-pages` branch. Make sure GitHub Pages is configured to serve from the `gh-pages` branch, and that the `base` value in `vite.config.ts` matches the repository name.
+
+## Performance
+
+![Lighthouse Score](docs/lighthouse.png)
+
+## Credits & AI Collaboration
+
+- **Concept & UI Design:** The application concept and original UI layout come from **Jonas Schmedtmann's** React course, while the styling was refactored and implemented with **Tailwind CSS** instead of native CSS.
+- **AI Assistance:** No AI assistance was used to write or generate the application code.
+
+## Tech Stack
+
+- **HTML5:** Semantic markup and accessible structure.
+- **CSS3 & Tailwind CSS:** Utility-first styling integrated via `@tailwindcss/vite`.
+- **TypeScript:** Static typing across components, state, and utilities.
+- **React:** Component-based UI architecture and state/effect hooks.
+- **Zod:** Runtime schema validation for external API responses.
+- **vite-plugin-svgr:** Importing SVG assets as React components.
+- **Vite:** Development server and production bundler.
+
+## Architecture
+
+The application is organized into modular React components coordinated by `App.tsx`, separating search results, movie details and rating, watched-list management, and shared runtime utilities (`helpers.ts`, `config.ts`, `types.ts`).
+
+| Component / File                        | Responsibility                                                                    |
+| --------------------------------------- | --------------------------------------------------------------------------------- |
+| `App.tsx`                               | Holds core search, selection, loading, and error state; orchestrates flows.       |
+| `SearchBar.tsx`                         | Captures and updates the search query input.                                      |
+| `SearchResults.tsx`                     | Renders loading, error, or search result list states.                             |
+| `MovieList.tsx`                         | Displays matching movies and triggers movie selection.                            |
+| `MovieDetails.tsx`                      | Fetches movie details, validates with Zod, syncs `document.title`, handles close. |
+| `starRating.tsx`                        | Interactive star rating control for user ratings.                                 |
+| `WatchedPanel.tsx`                      | Manages watched movies state and renders details, summary, and watched list.      |
+| `WatchedSummary.tsx`                    | Computes and displays average ratings and runtime statistics.                     |
+| `WatchedList.tsx`                       | Lists watched movies and handles removing entries.                                |
+| `helpers.ts` / `config.ts` / `types.ts` | Shared HTTP request helper, OMDb API config, and TypeScript/Zod schemas.          |
+
+### Architecture Diagram
+
+![Architecture Diagram](docs/flowChartArc.svg)
+
+## Logic Flow
+
+The flowchart below outlines runtime execution, query guards, request abortion, Zod validation, selection/close behavior, and watchedList updates.
+
+![Logic Flowchart](docs/flowChartLogic.svg)
+
+## Project Structure
+
+```text
+use-popcorn/
+├── docs/                  # Documentation, diagrams, and screenshots
+├── public/                # Static assets served as-is
+├── src/
+│   ├── assets/            # Images and SVG assets
+│   ├── css/
+│   │   └── main.css       # Tailwind CSS entry and custom styles
+│   └── ts/
+│       ├── components/    # UI, search, details, rating, and watchedList components
+│       ├── App.tsx        # Root component, core state, and effects
+│       ├── config.ts      # OMDb API configuration
+│       ├── helpers.ts     # HTTP request helper and utilities
+│       ├── main.tsx       # Application entry point
+│       └── types.ts       # TypeScript types and Zod schemas
+├── vite.config.ts         # Vite and build configuration
+└── package.json
+```
+
+## Getting Started
+
+### Prerequisites
+
+- Node.js (LTS recommended)
+- npm
+
+### Installation
+
+```bash
+git clone https://github.com/Ahmed-let-front/use-popcorn.git
+cd use-popcorn
+npm install
+```
+
+### Available Scripts
+
+| Command           | Description                                                                                                |
+| ----------------- | ---------------------------------------------------------------------------------------------------------- |
+| `npm start`       | Starts the Vite development server with hot module replacement.                                            |
+| `npm run build`   | Type-checks the project with TypeScript (`tsc -b`), then creates an optimized production build in `dist/`. |
+| `npm run preview` | Serves the production build locally for verification.                                                      |
+| `npm run lint`    | Runs the linter across the codebase.                                                                       |
+| `npm run deploy`  | Builds the project and publishes `dist/` to the `gh-pages` branch.                                         |
+
+## Build Configuration
+
+The project uses a production-oriented `vite.config.ts`, which configures `svgr`, the GitHub Pages base path, predictable asset naming, and vendor chunk separation.
+
+```ts
+import react from '@vitejs/plugin-react';
+import { defineConfig } from 'vite';
+import tailwindcss from '@tailwindcss/vite';
+import svgr from 'vite-plugin-svgr';
+
+export default defineConfig({
+  plugins: [tailwindcss(), react(), svgr()],
+  base: '/use-popcorn/',
+  build: {
+    rollupOptions: {
+      output: {
+        assetFileNames: 'assets/[name]-[hash][extname]',
+        chunkFileNames: 'assets/[name]-[hash].js',
+        entryFileNames: 'assets/[name]-[hash].js',
+        manualChunks(id) {
+          if (id.includes('node_modules')) {
+            return 'vendor';
+          }
+        },
+      },
+    },
+  },
+});
+```
+
+- **`base`:** Matches the GitHub Pages sub-path (`/use-popcorn/`) so that asset URLs resolve correctly in the live deployment.
+- **`vite-plugin-svgr`:** Enables importing SVG files directly as React components.
+- **Hashed asset names:** Filenames include content hashes for long-term browser caching.
+- **Vendor chunk:** Third-party dependencies (`node_modules`) are split into a separate `vendor` bundle.
+
+## Author
+
+- **GitHub:** [Ahmed-let-front](https://github.com/Ahmed-let-front)
+- **Frontend Mentor:** [Ahmed Yasser](https://www.frontendmentor.io/profile/Ahmed-let-front)
+- **LinkedIn:** [Ahmed Yasser](https://www.linkedin.com/in/ahmed-yasser-frontend/)
+
+---
+
+Created by **Ahmed Yasser** ❤️ Search movies, view IMDb ratings and details, rate watched films, and manage a watchedList with React, TypeScript, Tailwind CSS, and Zod runtime validation.
