@@ -63,15 +63,27 @@ The application is organized into modular React components coordinated by `App.t
 | `WatchedList.tsx`                       | Lists watched movies and handles removing entries.                                |
 | `helpers.ts` / `config.ts` / `types.ts` | Shared HTTP request helper, OMDb API config, and TypeScript/Zod schemas.          |
 
-### Architecture Diagram
+## Architecture
 
-![Architecture Diagram](docs/flowChartArc.svg)
+The application follows a modular, component-driven architecture orchestrated by `App.tsx`, separating UI layout, search/details flows, watched-list state, and shared API utilities.
+
+![usePopcorn Architecture Diagram](docs/flowChartArc.png)
+
+### High-Level Modules
+
+- **Application Shell (`main.tsx`, `App.tsx`, `Main.tsx`, `Box.tsx`, `Header.tsx`, `Logo.tsx`)**: Entry point, top-level state orchestration, and reusable layout containers.
+- **Movie Search (`SearchBar.tsx`, `SearchResults.tsx`, `MovieList.tsx`, `Loader.tsx`, `ErrorMessage.tsx`)**: Handles user search queries, loading/error states, and displaying results from the OMDb API.
+- **Details & Rating (`MovieDetails.tsx`, `StarRating.tsx`)**: Fetches and validates detailed movie metadata, manages user star ratings, and updates the watched list.
+- **Watched Movies (`WatchedPanel.tsx`, `WatchedSummary.tsx`, `WatchedList.tsx`, `ToggleButton.tsx`)**: Displays saved movies, aggregate viewing statistics, and collapsible panel controls.
+- **Shared Runtime (`types.ts`, `config.ts`, `helpers.ts`)**: Centralizes TypeScript schemas, API endpoint configuration, and HTTP request helpers interacting with the **OMDb API**.
+
+---
 
 ## Logic Flow
 
 The flowchart below outlines runtime execution, query guards, request abortion, Zod validation, selection/close behavior, and watchedList updates.
 
-![Logic Flowchart](docs/flowChartLogic.svg)
+![Logic Flowchart](docs/flowChartLogic.png)
 
 ## Project Structure
 
