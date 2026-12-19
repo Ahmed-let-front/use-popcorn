@@ -20,12 +20,12 @@ Search OMDb as you type, cancel in-flight requests with AbortController, validat
 - Watched list statistics: average IMDb rating, average user rating, and total/average runtime across watched movies.
 - Responsive layout: mobile, tablet and desktop layouts built with Tailwind CSS.
 
-## Limitations and what I'd do next
+## Limitations and What I'd Do Next
 
-- **No tests yet.** The request-and-validate path is the first thing I'd cover with Vitest and a mocked OMDb.
-- **The OMDb key ships in the client bundle.** OMDb only works this way, so a small proxy in front of it would hide the key and let me add caching.
-- **Results aren't cached.** Going back to an earlier query refetches it.
-- **No keyboard navigation** in the results list yet.
+- **No automated tests:** There is no test suite yet. The fetch, Zod validation, and error-handling path is the first thing I would cover with Vitest and mocked OMDb responses.
+- **Client-exposed OMDb key:** The app currently runs without a backend proxy, so the API key ships in the client bundle. A thin server or edge proxy (such as a Worker or serverless route) would hide the key, centralize caching, and handle rate limits.
+- **No query caching:** Going back to an earlier search term refetches it. Adding an in-memory or query cache layer would cut redundant requests.
+- **No list keyboard navigation:** Global shortcuts exist via `useKey`, but arrow-key movement and focus management inside the results list are not implemented yet.
 
 ## Performance
 
@@ -56,18 +56,18 @@ The `predeploy` script runs `npm run build` first, then publishes `dist/` to the
 
 The application is component-driven and orchestrated by `App.tsx`, separating layout, the search and details flows, watched-list management with localStorage persistence, and shared runtime utilities (`helpers.ts`, `config.ts`, `types.ts`).
 
-| Component / File | Responsibility |
-| --- | --- |
-| `App.tsx` | Holds core search, selection, loading and error state; orchestrates flows. |
-| `SearchBar.tsx` | Captures and updates the search query input. |
-| `SearchResults.tsx` | Renders loading, error or search-result list states. |
-| `MovieList.tsx` | Displays matching movies and triggers movie selection. |
-| `MovieDetails.tsx` | Fetches movie details, validates with Zod, syncs `document.title`, handles close. |
-| `StarRating.tsx` | Interactive star rating control. |
-| `WatchedPanel.tsx` | Manages watched movies state, persisted to localStorage. |
-| `WatchedSummary.tsx` | Computes and displays average ratings and runtime statistics. |
-| `WatchedList.tsx` | Lists watched movies and handles removal. |
-| `helpers.ts` / `config.ts` / `types.ts` | HTTP helper, OMDb configuration, and TypeScript/Zod schemas. |
+| Component / File                        | Responsibility                                                                    |
+| --------------------------------------- | --------------------------------------------------------------------------------- |
+| `App.tsx`                               | Holds core search, selection, loading and error state; orchestrates flows.        |
+| `SearchBar.tsx`                         | Captures and updates the search query input.                                      |
+| `SearchResults.tsx`                     | Renders loading, error or search-result list states.                              |
+| `MovieList.tsx`                         | Displays matching movies and triggers movie selection.                            |
+| `MovieDetails.tsx`                      | Fetches movie details, validates with Zod, syncs `document.title`, handles close. |
+| `StarRating.tsx`                        | Interactive star rating control.                                                  |
+| `WatchedPanel.tsx`                      | Manages watched movies state, persisted to localStorage.                          |
+| `WatchedSummary.tsx`                    | Computes and displays average ratings and runtime statistics.                     |
+| `WatchedList.tsx`                       | Lists watched movies and handles removal.                                         |
+| `helpers.ts` / `config.ts` / `types.ts` | HTTP helper, OMDb configuration, and TypeScript/Zod schemas.                      |
 
 ![Architecture Flowchart](docs/flowChartArc.png)
 
@@ -116,13 +116,13 @@ cd use-popcorn
 npm install
 ```
 
-| Command | Description |
-| --- | --- |
-| `npm start` | Vite dev server with hot module replacement. |
-| `npm run build` | Type-checks with `tsc -b`, then builds to `dist/`. |
-| `npm run preview` | Serves the production build locally. |
-| `npm run lint` | Runs the linter. |
-| `npm run deploy` | Builds and publishes `dist/` to `gh-pages`. |
+| Command           | Description                                        |
+| ----------------- | -------------------------------------------------- |
+| `npm start`       | Vite dev server with hot module replacement.       |
+| `npm run build`   | Type-checks with `tsc -b`, then builds to `dist/`. |
+| `npm run preview` | Serves the production build locally.               |
+| `npm run lint`    | Runs the linter.                                   |
+| `npm run deploy`  | Builds and publishes `dist/` to `gh-pages`.        |
 
 ## Build configuration
 
