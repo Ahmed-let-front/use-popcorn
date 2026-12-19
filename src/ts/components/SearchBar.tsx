@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import type { SearchBarProps } from '../types';
+import useKey from '../hooks/useKey';
 
 const SearchBar = ({ query, onChangeQuery }: SearchBarProps) => {
   const inputEl = useRef<HTMLInputElement>(null);
@@ -8,18 +9,11 @@ const SearchBar = ({ query, onChangeQuery }: SearchBarProps) => {
     inputEl.current?.focus();
   }, []);
 
-  useEffect(() => {
-    const callBack = (e: KeyboardEvent) => {
-      if (e.code === 'Enter' && document.activeElement !== inputEl.current) {
-        inputEl.current?.focus();
-        onChangeQuery('');
-      }
-    };
-    document.addEventListener('keydown', callBack);
-    return () => {
-      document.removeEventListener('keydown', callBack);
-    };
-  }, [onChangeQuery]);
+  useKey('Enter', () => {
+    if (document.activeElement === inputEl.current) return;
+    inputEl.current?.focus();
+    onChangeQuery('');
+  });
 
   return (
     <div role="search" className="w-full md:w-160 max-w-full">

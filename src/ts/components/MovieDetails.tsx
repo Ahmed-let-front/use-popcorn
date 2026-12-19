@@ -10,6 +10,7 @@ import { Ajax } from '../helpers';
 import StarRating from './starRating';
 import Loader from './Loader';
 import ErrorMessage from './ErrorMessage';
+import useKey from '../hooks/useKey';
 
 const MovieDetails = ({
   selectedId,
@@ -21,13 +22,7 @@ const MovieDetails = ({
   const [error, setError] = useState('');
   const [userRating, setUserRating] = useState(0);
 
-  useEffect(() => {
-    const handler = (e: KeyboardEvent) => {
-      if (e.code === 'Escape') onCloseMovie();
-    };
-    document.addEventListener('keydown', handler);
-    return () => document.removeEventListener('keydown', handler);
-  }, [onCloseMovie]);
+  useKey('Enter', onCloseMovie);
 
   useEffect(() => {
     const controller = new AbortController();
