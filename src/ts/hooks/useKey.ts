@@ -11,7 +11,7 @@ const useKey = (key: ShortcutKey, action: () => void) => {
 
     document.addEventListener('keydown', handleKeyDown);
     return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [key, action]);
+  }, [cleanKey, action]);
 };
 
 export default useKey;
