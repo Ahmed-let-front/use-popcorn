@@ -6,7 +6,7 @@ const useKey = (key: ShortcutKey, action: () => void) => {
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.code.toLowerCase() === cleanKey) action();
+      if (e.key.toLowerCase() === cleanKey) action();
     };
 
     document.addEventListener('keydown', handleKeyDown);
