@@ -1,6 +1,26 @@
+import { useEffect, useRef } from 'react';
 import type { SearchBarProps } from '../types';
 
 const SearchBar = ({ query, onChangeQuery }: SearchBarProps) => {
+  const inputEl = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    inputEl.current?.focus();
+  }, []);
+
+  useEffect(() => {
+    const callBack = (e: KeyboardEvent) => {
+      if (e.code === 'Enter' && document.activeElement !== inputEl.current) {
+        inputEl.current?.focus();
+        onChangeQuery('');
+      }
+    };
+    document.addEventListener('keydown', callBack);
+    return () => {
+      document.removeEventListener('keydown', callBack);
+    };
+  }, [onChangeQuery]);
+
   return (
     <div role="search" className="w-full md:w-160 max-w-full">
       <label htmlFor="movie-search" className="sr-only">
@@ -13,6 +33,7 @@ const SearchBar = ({ query, onChangeQuery }: SearchBarProps) => {
         placeholder="Search movies..."
         value={query}
         onChange={e => onChangeQuery(e.target.value)}
+        ref={inputEl}
       />
     </div>
   );
