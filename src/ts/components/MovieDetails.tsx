@@ -22,7 +22,7 @@ const MovieDetails = ({
   const [error, setError] = useState('');
   const [userRating, setUserRating] = useState(0);
 
-  useKey('Enter', onCloseMovie);
+  useKey('Escape', onCloseMovie);
 
   useEffect(() => {
     const controller = new AbortController();
