@@ -106,3 +106,11 @@ export interface WatchedListProps extends WatchedProps {
   onDelMovie(pram: string): void;
   onChangeSelectedId(pram: string): void;
 }
+
+export type ShortcutKey = 'Escape' | 'Enter' | 'Slash' | (string & {});
+
+export interface WatchedPanelProps {
+  selectedId: string | null;
+  onSelect: (id: string) => void;
+  onCloseMovie: () => void;
+}

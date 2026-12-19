@@ -1,14 +1,8 @@
 import { useEffect, useState } from 'react';
-import type { MovieWatched } from '../types';
+import type { MovieWatched, WatchedPanelProps } from '../types';
 import MovieDetails from './MovieDetails';
 import WatchedSummary from './WatchedSummary';
 import WatchedList from './WatchedList';
-
-type WatchedPanelProps = {
-  selectedId: string | null;
-  onSelect: (id: string) => void;
-  onCloseMovie: () => void;
-};
 
 const WatchedPanel = ({
   selectedId,
