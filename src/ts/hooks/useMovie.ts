@@ -1,0 +1,61 @@
+import { useEffect, useRef, useState } from 'react';
+import type { z } from 'zod';
+import { API_KEY_OMDB, API_URL_OMBD } from '../config';
+import { Ajax } from '../helpers';
+
+const useMovie = <T>(
+  selectedId: string,
+  initState: T | null,
+  schema: z.ZodType<T>,
+) => {
+  const initialRef = useRef(initState);
+  const schemaRef = useRef(schema);
+  const [movie, setMovie] = useState<T | null>(initialRef.current);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    schemaRef.current = schema;
+  }, [schema]);
+
+  useEffect(() => {
+    if (!selectedId) {
+      setMovie(initialRef.current);
+      setError('');
+      return;
+    }
+
+    const controller = new AbortController();
+
+    const getMovieDetails = async () => {
+      try {
+        setError('');
+        const data = await Ajax(
+          `${API_URL_OMBD}/?apikey=${API_KEY_OMDB}&i=${encodeURIComponent(selectedId)}`,
+          controller.signal,
+        );
+
+        if (controller.signal.aborted) return;
+
+        const result = schemaRef.current.safeParse(data);
+        if (!result.success) {
+          setError('Failed to load movie details');
+          return;
+        }
+
+        setMovie(result.data);
+      } catch (err) {
+        if (err instanceof Error && err.name === 'AbortError') return;
+        if (!controller.signal.aborted) {
+          setError(err instanceof Error ? err.message : String(err));
+        }
+      }
+    };
+
+    getMovieDetails();
+    return () => controller.abort();
+  }, [selectedId]);
+
+  return { error, movie };
+};
+
+export default useMovie;

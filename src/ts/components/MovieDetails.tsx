@@ -1,16 +1,14 @@
 import { useEffect, useState } from 'react';
 import {
   MovieDetailsSchema,
-  type MovieDetails as MovieData,
   type MovieDetailsProps,
   type MovieWatched,
 } from '../types';
-import { API_KEY_OMDB, API_URL_OMBD } from '../config';
-import { Ajax } from '../helpers';
 import StarRating from './starRating';
 import Loader from './Loader';
 import ErrorMessage from './ErrorMessage';
 import useKey from '../hooks/useKey';
+import useMovie from '../hooks/useMovie';
 
 const MovieDetails = ({
   selectedId,
@@ -18,37 +16,11 @@ const MovieDetails = ({
   onCloseMovie,
   watched,
 }: MovieDetailsProps) => {
-  const [movie, setMovie] = useState<MovieData | null>(null);
-  const [error, setError] = useState('');
   const [userRating, setUserRating] = useState(0);
 
   useKey('Escape', onCloseMovie);
 
-  useEffect(() => {
-    const controller = new AbortController();
-
-    const getMovieDetails = async () => {
-      try {
-        const data = await Ajax(
-          `${API_URL_OMBD}/?apikey=${API_KEY_OMDB}&i=${selectedId}`,
-          controller.signal,
-        );
-        const result = MovieDetailsSchema.safeParse(data);
-        if (!result.success) {
-          setError('Failed to load movie details');
-          return;
-        }
-        setMovie(result.data);
-      } catch (err) {
-        if (err instanceof Error && err.name !== 'AbortError') {
-          setError(err.message);
-        }
-      }
-    };
-
-    getMovieDetails();
-    return () => controller.abort();
-  }, [selectedId]);
+  const { error, movie } = useMovie(selectedId, null, MovieDetailsSchema);
 
   useEffect(() => {
     const title = movie?.Title;
