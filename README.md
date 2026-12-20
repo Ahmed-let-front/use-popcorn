@@ -79,6 +79,14 @@ The application is component-driven and orchestrated by `App.tsx`, separating la
 - Watched movies (`WatchedPanel.tsx`, `WatchedSummary.tsx`, `WatchedList.tsx`, `ToggleButton.tsx`): saved movies synced with localStorage, aggregate statistics, panel controls.
 - Shared runtime (`types.ts`, `config.ts`, `helpers.ts`): schemas, endpoint configuration, HTTP helpers.
 
+---
+
+## Technical Decisions
+
+- Removed the standalone `MovieDetails` interface in favor of Zod inference (`z.infer`) to prevent schema/type drift.
+- Stored the callback in `useRef` inside `useKey` to avoid re-binding keyboard listeners on every render.
+- Cleared the `Ajax` timeout inside `finally` to prevent leaked timers.
+
 ## Logic flow
 
 The flowchart below covers runtime execution, query guards, request abortion, Zod validation, selection and close behaviour, localStorage sync, and watched-list updates.
