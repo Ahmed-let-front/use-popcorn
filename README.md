@@ -83,7 +83,8 @@ The application is component-driven and orchestrated by `App.tsx`, separating la
 
 ## Technical Decisions
 
-- Removed the standalone `MovieDetails` interface in favor of Zod inference (`z.infer`) to prevent schema/type drift.
+- Removed the standalone `MovieDetails` interface in favor of TypeScript return-type inference from the hook, avoiding duplicate type definitions.
+
 - Stored the callback in `useRef` inside `useKey` to avoid re-binding keyboard listeners on every render.
 - Cleared the `Ajax` timeout inside `finally` to prevent leaked timers.
 
