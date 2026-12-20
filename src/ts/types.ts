@@ -87,8 +87,6 @@ export const MovieDetailsSchema = z.object({
   Genre: z.string(),
 });
 
-export type MovieDetails = z.infer<typeof MovieDetailsSchema>;
-
 export interface MovieWatched {
   imdbRating: number;
   userRating: number;
