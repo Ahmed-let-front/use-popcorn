@@ -39,3 +39,14 @@ export const Ajax = async (url: Url, externalSignal?: AbortSignal) => {
     externalSignal?.removeEventListener('abort', onAbort);
   }
 };
+
+export const average = (arr: number[]): number | 'N/A' => {
+  if (arr.length === 0) return 'N/A';
+  return +arr.reduce((acc, cur, _, a) => acc + cur / a.length, 0).toFixed(2);
+};
+export const toValidNumbers = (
+  values: Array<number | 'N/A' | null | undefined>,
+) =>
+  values.filter(
+    (v): v is number => typeof v === 'number' && Number.isFinite(v),
+  );

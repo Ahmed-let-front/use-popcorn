@@ -1,17 +1,15 @@
+import { average, toValidNumbers } from '../helpers';
 import type { MovieWatched, WatchedProps } from '../types';
-
-const average = (arr: number[]): number =>
-  +arr.reduce((acc, cur, _, arr) => acc + cur / arr.length, 0).toFixed(2);
 
 const WatchedSummary = ({ watched }: WatchedProps) => {
   const avgImdbRating = average(
-    watched.map((movie: MovieWatched) => movie.imdbRating),
+    toValidNumbers(watched.map((movie: MovieWatched) => movie.imdbRating)),
   );
   const avgUserRating = average(
-    watched.map((movie: MovieWatched) => movie.userRating),
+    toValidNumbers(watched.map((movie: MovieWatched) => movie.userRating)),
   );
   const avgRuntime = average(
-    watched.map(movie => movie.runtime).filter((r): r is number => r !== null),
+    toValidNumbers(watched.map((movie: MovieWatched) => movie.runtime)),
   );
 
   return (
