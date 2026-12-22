@@ -5,8 +5,12 @@ const useLocalStorageState = <T>(
   key: string,
 ): [T, Dispatch<SetStateAction<T>>] => {
   const [val, setVal] = useState<T>(() => {
-    const storedVal = localStorage.getItem(key);
-    return storedVal ? (JSON.parse(storedVal) as T) : initialState;
+    try {
+      const storedVal = localStorage.getItem(key);
+      return storedVal ? (JSON.parse(storedVal) as T) : initialState;
+    } catch {
+      return initialState;
+    }
   });
 
   useEffect(() => {
