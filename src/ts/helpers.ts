@@ -45,7 +45,7 @@ export const average = (arr: number[]): number | 'N/A' => {
   return +arr.reduce((acc, cur, _, a) => acc + cur / a.length, 0).toFixed(2);
 };
 export const toValidNumbers = (
-  values: Array<number | 'N/A' | null | undefined>,
+  values: Array<number | 'N/A' | null | undefined | string>,
 ) =>
   values.filter(
     (v): v is number => typeof v === 'number' && Number.isFinite(v),

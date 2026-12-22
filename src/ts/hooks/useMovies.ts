@@ -1,17 +1,20 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { API_KEY_OMDB, API_URL_OMBD } from '../config';
 import { Ajax } from '../helpers';
 
 const useMovies = <T>(query: string, initState: T) => {
-  const [movies, setMovies] = useState<T>(initState);
+  const initRef = useRef(initState);
+  const [movies, setMovies] = useState<T>(initRef.current);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
+
+  initRef.current = initState;
 
   useEffect(() => {
     if (query.length < 3) {
       setIsLoading(false);
       setError('');
-      setMovies(initState);
+      setMovies(initRef.current);
       return;
     }
 

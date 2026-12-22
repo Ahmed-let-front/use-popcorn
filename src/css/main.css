@@ -89,7 +89,7 @@
     @apply w-full row-span-2;
   }
 
-  .list h3 {
+  .list :is(h3, h4) {
     @apply text-2xl sm:text-3xl min-w-0 pr-10;
   }
 

@@ -15,6 +15,7 @@ const useMovie = <T>(
 
   const schemaRef = useRef(schema);
   schemaRef.current = schema;
+  initialRef.current = initState;
 
   useEffect(() => {
     if (!selectedId) {
