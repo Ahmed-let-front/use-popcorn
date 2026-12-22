@@ -15,10 +15,6 @@ export interface HeaderProps {
   children: ReactNode;
 }
 
-export interface ResultsCountProps {
-  count: number;
-}
-
 export interface ToggleButtonProps {
   isOpen: boolean;
   label: string;
@@ -73,11 +69,23 @@ export interface MovieDetailsProps {
   onCloseMovie(): void;
 }
 
+const isHttpPosterUrl = (value: string): boolean => {
+  try {
+    const { protocol } = new URL(value);
+    return protocol === 'http:' || protocol === 'https:';
+  } catch {
+    return false;
+  }
+};
+
+const SafePosterSchema = z.union([
+  z.url().refine(isHttpPosterUrl, 'Poster must use http or https'),
+  z.literal('N/A'),
+]);
+
 export const MovieDetailsSchema = z.object({
   Title: z.string(),
-  Poster: z
-    .union([z.url(), z.literal('N/A')])
-    .transform(val => val as Url | 'N/A'),
+  Poster: SafePosterSchema.transform(val => val as Url | 'N/A'),
   Runtime: z.string(),
   imdbRating: z.string(),
   Plot: z.string(),
@@ -89,7 +97,7 @@ export const MovieDetailsSchema = z.object({
 });
 
 export interface MovieWatched {
-  imdbRating: number;
+  imdbRating: number | string;
   userRating: number;
   runtime: number | null;
   title: string;
@@ -106,7 +114,7 @@ export interface WatchedListProps extends WatchedProps {
   onChangeSelectedId(pram: string): void;
 }
 
-export type ShortcutKey = 'Escape' | 'Enter' | 'Slash' | (string & {});
+export type ShortcutKey = 'Escape' | 'Enter' | (string & {});
 
 export interface WatchedPanelProps {
   selectedId: string | null;
