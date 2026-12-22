@@ -22,10 +22,17 @@ Search OMDb as you type, cancel in-flight requests with AbortController, validat
 
 ## Limitations and What I'd Do Next
 
-- **No automated tests:** There is no test suite yet. The fetch, Zod validation, and error-handling path is the first thing I would cover with Vitest and mocked OMDb responses.
-- **Client-exposed OMDb key:** The app currently runs without a backend proxy, so the API key ships in the client bundle. A thin server or edge proxy (such as a Worker or serverless route) would hide the key, centralize caching, and handle rate limits.
-- **No query caching:** Going back to an earlier search term refetches it. Adding an in-memory or query cache layer would cut redundant requests.
-- **No list keyboard navigation:** Global shortcuts exist via `useKey`, but arrow-key movement and focus management inside the results list are not implemented yet.
+### Intentional UX
+
+- **Search on `Enter`:** Pressing `Enter` explicitly submits the movie query instead of firing requests on every keystroke.
+- **Collapsible `Box` panels:** Each panel toggles independently so users can keep search results and watched details visible or collapsed on demand.
+
+### Known Limitations
+
+- **No automated test suite:** Unit and integration tests (e.g., Vitest / React Testing Library) are not set up yet.
+- **Client-side OMDb API key:** The key is exposed in the frontend bundle as a public demo key rather than proxied through a backend.
+- **No query result caching:** Repeated searches re-query the API instead of serving cached responses across sessions.
+- **Limited keyboard navigation:** Movie lists and result cards do not yet implement full arrow-key roving focus.
 
 ## Performance
 
