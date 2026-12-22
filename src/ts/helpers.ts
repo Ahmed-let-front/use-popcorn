@@ -25,7 +25,7 @@ export const Ajax = async (url: Url, externalSignal?: AbortSignal) => {
       throw new Error('Something went wrong with data fetching movies');
 
     const data = await res.json();
-    if (data.Response === 'False') throw new Error('Movie not found');
+    if (data.Response === 'False') throw new Error(data.Error);
     return data;
   } catch (err) {
     if (timedOut && !externalSignal?.aborted) {
