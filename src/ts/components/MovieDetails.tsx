@@ -69,7 +69,7 @@ const MovieDetails = ({
       imdbID,
       runtime: matched ? Number(matched) : null,
       userRating,
-      imdbRating: +imdbRating,
+      imdbRating: +imdbRating ? 'N/A' : +imdbRating,
     };
     onChangeWatched(movieWatched);
   };
@@ -121,7 +121,7 @@ const MovieDetails = ({
         <div className="bg-background-100 rounded-[0.9rem] py-[2rem] px-[2.4rem] mb-[0.8rem] font-semibold flex flex-col items-center gap-[2.4rem]">
           {movieInWatched ? (
             <p>
-              You rated with movie {movieInWatched.userRating}
+              You rated this movie {movieInWatched.userRating}
               <span aria-hidden="true">⭐️</span>
             </p>
           ) : (
