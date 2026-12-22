@@ -1,11 +1,16 @@
 import type { MovieListProps } from '../types';
+import { MoviePoster } from './MoviePoster';
 
 const MovieList = ({ movies, onChangeSelectedId }: MovieListProps) => {
   return (
     <ul className="list" aria-label="Movie search results">
       {movies.map(movie => (
         <li key={movie.imdbID} className="relative">
-          <img src={movie.Poster} alt="" />
+          <MoviePoster
+            src={movie.Poster}
+            className="w-14 h-20"
+            fallbackClassName="bg-background-100 text-[11px] border border-white/50 row-span-2 w-full"
+          />
           <h3>
             <button
               type="button"

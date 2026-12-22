@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { z } from 'zod';
 
 export type Url = `https://${string}` | `http://${string}`;
+type PosterFallbackTag = 'div' | 'p';
 
 export interface Movie {
   imdbID: string;
@@ -111,4 +112,15 @@ export interface WatchedPanelProps {
   selectedId: string | null;
   onSelect: (id: string) => void;
   onCloseMovie: () => void;
+}
+
+export interface MoviePosterProps {
+  src?: string | null;
+  alt?: string;
+  label?: string;
+  decorative?: boolean;
+  fallbackAs?: PosterFallbackTag;
+  className?: string;
+  imageClassName?: string;
+  fallbackClassName?: string;
 }

@@ -7,6 +7,7 @@ import {
 import StarRating from './starRating';
 import Loader from './Loader';
 import ErrorMessage from './ErrorMessage';
+import { MoviePoster } from './MoviePoster';
 import useKey from '../hooks/useKey';
 import useMovie from '../hooks/useMovie';
 
@@ -88,10 +89,14 @@ const MovieDetails = ({
           &larr;
         </button>
 
-        <img
+        <MoviePoster
           src={poster}
           alt={`Poster of ${title} movie`}
-          className="w-full sm:w-1/3"
+          decorative={false}
+          fallbackAs="p"
+          className="w-full sm:w-1/3 min-h-64 rounded-none"
+          imageClassName="h-full"
+          fallbackClassName="text-2xl bg-background-200 flex items-center justify-center"
         />
 
         <div className="w-full py-6 px-6 sm:py-10 sm:px-12 bg-background-100 flex flex-col gap-4 sm:gap-6">

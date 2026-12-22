@@ -1,4 +1,5 @@
 import type { MovieWatched, WatchedListProps } from '../types';
+import { MoviePoster } from './MoviePoster';
 
 const WatchedList = ({
   watched,
@@ -9,7 +10,11 @@ const WatchedList = ({
     <ul className="list" aria-labelledby="watched-movies-heading">
       {watched.map((movie: MovieWatched) => (
         <li key={movie.imdbID} className="relative">
-          <img src={movie.poster} alt="" />
+          <MoviePoster
+            src={movie.poster}
+            className="w-14 h-20"
+            fallbackClassName="bg-background-100 border border-white/50 text-[11px] font-medium row-span-2 w-full"
+          />
           <h4>
             <button
               type="button"
