@@ -9,6 +9,7 @@ const useMovies = <T>(query: string, initState: T) => {
 
   useEffect(() => {
     if (query.length < 3) {
+      setIsLoading(false);
       setError('');
       setMovies(initState);
       return;
