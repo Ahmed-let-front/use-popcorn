@@ -20,7 +20,11 @@ const MovieDetails = ({
 
   useKey('Escape', onCloseMovie);
 
-  const { error, movie } = useMovie(selectedId, null, MovieDetailsSchema);
+  const { error, movie, isLoading } = useMovie(
+    selectedId,
+    null,
+    MovieDetailsSchema,
+  );
 
   useEffect(() => {
     const title = movie?.Title;
@@ -29,10 +33,10 @@ const MovieDetails = ({
     return () => {
       document.title = 'usePopcorn';
     };
-  }, [movie?.Title]);
+  }, [movie?.imdbID]);
 
   if (error) return <ErrorMessage message={error} />;
-  if (!movie) return <Loader />;
+  if (isLoading || !movie) return <Loader />;
 
   const {
     Title: title,
@@ -61,7 +65,7 @@ const MovieDetails = ({
     const movieWatched: MovieWatched = {
       title,
       poster,
-      imdbID: selectedId,
+      imdbID,
       runtime: matched ? Number(matched) : null,
       userRating,
       imdbRating: +imdbRating,
