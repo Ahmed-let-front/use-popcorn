@@ -1,36 +1,41 @@
 import { TIME_OUT_SEC } from './config';
 import type { Url } from './types';
 
-const timeOut = (s: number): { promise: Promise<never>; clear: () => void } => {
-  let timerId: ReturnType<typeof setTimeout> | undefined;
+export const Ajax = async (url: Url, externalSignal?: AbortSignal) => {
+  const controller = new AbortController();
 
-  const promise = new Promise<never>((_, reject) => {
-    timerId = setTimeout(() => {
-      reject(new Error(`Request took too long! Timeout after ${s} second(s)`));
-    }, s * 1000);
-  });
-
-  const clear = () => {
-    if (timerId !== undefined) clearTimeout(timerId);
+  const onAbort = () => {
+    controller.abort();
   };
 
-  return { promise, clear };
-};
+  if (externalSignal) {
+    if (externalSignal.aborted) controller.abort();
+    else externalSignal.addEventListener('abort', onAbort, { once: true });
+  }
 
-export const Ajax = async (url: Url, signal?: AbortSignal) => {
-  const timeout = timeOut(TIME_OUT_SEC);
+  let timedOut = false;
+  const timerId = setTimeout(() => {
+    timedOut = true;
+    controller.abort();
+  }, TIME_OUT_SEC * 1000);
 
   try {
-    const res = await Promise.race([fetch(url, { signal }), timeout.promise]);
-
+    const res = await fetch(url, { signal: controller.signal });
     if (!res.ok)
       throw new Error('Something went wrong with data fetching movies');
 
     const data = await res.json();
     if (data.Response === 'False') throw new Error('Movie not found');
-
     return data;
+  } catch (err) {
+    if (timedOut && !externalSignal?.aborted) {
+      throw new Error(
+        `Request took too long! Timeout after ${TIME_OUT_SEC} second(s)`,
+      );
+    }
+    throw err;
   } finally {
-    timeout.clear();
+    clearTimeout(timerId);
+    externalSignal?.removeEventListener('abort', onAbort);
   }
 };
