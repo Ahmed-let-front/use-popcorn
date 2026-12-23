@@ -1,5 +1,5 @@
 import type { MovieListProps } from '../types';
-import { MoviePoster } from './MoviePoster';
+import MoviePoster from './MoviePoster';
 
 const MovieList = ({ movies, onChangeSelectedId }: MovieListProps) => {
   return (

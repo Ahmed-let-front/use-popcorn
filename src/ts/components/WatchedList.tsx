@@ -1,5 +1,5 @@
 import type { MovieWatched, WatchedListProps } from '../types';
-import { MoviePoster } from './MoviePoster';
+import MoviePoster from './MoviePoster';
 
 const WatchedList = ({
   watched,

@@ -1,7 +1,7 @@
 import { DEFAULT_BOX_POSTER_CLASS } from '../config';
 import type { MoviePosterProps } from '../types';
 
-export function MoviePoster({
+const MoviePoster = ({
   src,
   alt = '',
   label = 'No poster',
@@ -10,7 +10,7 @@ export function MoviePoster({
   className = '',
   imageClassName = '',
   fallbackClassName = '',
-}: MoviePosterProps) {
+}: MoviePosterProps) => {
   const hasPoster = Boolean(src) && src !== 'N/A';
   const boxClass = `${DEFAULT_BOX_POSTER_CLASS} ${className}`.trim();
 
@@ -30,9 +30,10 @@ export function MoviePoster({
     <FallbackTag
       aria-hidden={decorative ? true : undefined}
       className={`${boxClass} p-1.5 leading-tight text-text-muted ${fallbackClassName}`.trim()}
-      role={decorative ? undefined : 'alert'}
     >
       {fallbackAs === 'p' ? label : <p className="m-0">{label}</p>}
     </FallbackTag>
   );
-}
+};
+
+export default MoviePoster;

@@ -7,9 +7,10 @@ import {
 import StarRating from './starRating';
 import Loader from './Loader';
 import ErrorMessage from './ErrorMessage';
-import { MoviePoster } from './MoviePoster';
+import MoviePoster from './MoviePoster';
 import useKey from '../hooks/useKey';
 import useMovie from '../hooks/useMovie';
+import { STARS_COUNT } from '../config';
 
 const MovieDetails = ({
   selectedId,
@@ -127,7 +128,7 @@ const MovieDetails = ({
           ) : (
             <>
               <StarRating
-                maxRating={10}
+                maxRating={STARS_COUNT}
                 size={24}
                 onChangeMovieRating={setUserRating}
               />
