@@ -3,6 +3,7 @@ import { z } from 'zod';
 
 export type Url = `https://${string}` | `http://${string}`;
 type PosterFallbackTag = 'div' | 'p';
+export type ApiErrorShape = { Error?: string };
 
 export interface Movie {
   imdbID: string;
@@ -13,6 +14,8 @@ export interface Movie {
 
 export interface HeaderProps {
   children: ReactNode;
+  count: number | null;
+  message?: string;
 }
 
 export interface ToggleButtonProps {
@@ -79,7 +82,10 @@ const isHttpPosterUrl = (value: string): boolean => {
 };
 
 const SafePosterSchema = z.union([
-  z.url().refine(isHttpPosterUrl, 'Poster must use http or https'),
+  z
+    .url()
+    .refine(isHttpPosterUrl, 'Poster must use http or https')
+    .transform(val => val as Url | 'N/A'),
   z.literal('N/A'),
 ]);
 
@@ -131,4 +137,50 @@ export interface MoviePosterProps {
   className?: string;
   imageClassName?: string;
   fallbackClassName?: string;
+}
+
+export const movieWatchedSchema = z.object({
+  imdbRating: z.union([z.number(), z.string()]),
+  userRating: z.number(),
+  runtime: z.number().nullable(),
+  title: z.string(),
+  imdbID: z.string(),
+  poster: SafePosterSchema,
+});
+
+export const watchedListSchema = z.array(movieWatchedSchema);
+
+export type watchedList = z.infer<typeof watchedListSchema>;
+
+export const movieSearchItemSchema = z
+  .object({
+    Title: z.string(),
+    Year: z.string(),
+    imdbID: z.string(),
+    Type: z.string(),
+    Poster: SafePosterSchema,
+  })
+  .transform(item => ({
+    imdbID: item.imdbID,
+    Title: item.Title,
+    Year: item.Year,
+    Poster: item.Poster,
+  }));
+
+export const movieSearchResponseSchema = z.object({
+  Search: z.array(movieSearchItemSchema),
+  totalResults: z.string().optional(),
+  Response: z.literal('True'),
+});
+
+export const omdbErrorSchema = z.object({
+  Response: z.literal('False'),
+  Error: z.string().trim().min(1).optional(),
+});
+
+export interface SearchResultsProps {
+  movies: Movie[];
+  isLoading: boolean;
+  error: string;
+  onSelect: (id: string) => void;
 }
