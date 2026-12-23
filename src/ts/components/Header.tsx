@@ -10,23 +10,18 @@ const Header = ({ children, count, message }: HeaderProps) => {
       <div className="flex flex-col gap-4 md:flex-row md:justify-between md:items-center md:gap-6">
         <Logo />
         {children}
-        <p
-          className="text-2xl md:text-3xl whitespace-nowrap shrink-0"
-          aria-live="polite"
-        >
-          {count !== null ? (
-            <p
-              className="text-2xl md:text-3xl whitespace-nowrap shrink-0"
-              aria-live="polite"
-            >
-              Found <strong>{count}</strong> results
-            </p>
-          ) : message ? (
-            <p className="text-2xl md:text-3xl whitespace-nowrap shrink-0 text-white/70 font-normal">
-              {message}
-            </p>
-          ) : null}
-        </p>
+        {count !== null ? (
+          <p
+            className="text-2xl md:text-3xl whitespace-nowrap shrink-0"
+            aria-live="polite"
+          >
+            Found <strong>{count}</strong> results
+          </p>
+        ) : message ? (
+          <p className="text-2xl md:text-3xl whitespace-nowrap shrink-0 text-white/70 font-normal">
+            {message}
+          </p>
+        ) : null}
       </div>
     </header>
   );
