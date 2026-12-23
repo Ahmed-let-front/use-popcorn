@@ -69,7 +69,7 @@ const MovieDetails = ({
       imdbID,
       runtime: matched ? Number(matched) : null,
       userRating,
-      imdbRating: +imdbRating ? 'N/A' : +imdbRating,
+      imdbRating: +imdbRating ? +imdbRating : 'N/A',
     };
     onChangeWatched(movieWatched);
   };
