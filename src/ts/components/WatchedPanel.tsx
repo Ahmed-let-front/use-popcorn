@@ -1,5 +1,5 @@
 import {
-  watchedListSchema,
+  WatchedListSchema,
   type MovieWatched,
   type WatchedPanelProps,
 } from '../types';
@@ -16,7 +16,7 @@ const WatchedPanel = ({
   const [watched, setWatched] = useLocalStorageState<MovieWatched[]>(
     [],
     'WatchedList',
-    watchedListSchema,
+    WatchedListSchema,
   );
 
   const addWatched = (movie: MovieWatched) => {

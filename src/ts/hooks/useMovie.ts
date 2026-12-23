@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { z } from 'zod';
 import { API_KEY_OMDB, API_URL_OMDB } from '../config';
 import { Ajax } from '../helpers';
-import { omdbErrorSchema } from '../types';
+import { OmdbErrorSchema } from '../types';
 
 const useMovie = <T>(
   selectedId: string,
@@ -36,7 +36,7 @@ const useMovie = <T>(
           `${API_URL_OMDB}/?apikey=${API_KEY_OMDB}&i=${encodeURIComponent(selectedId)}`,
           schemaRef.current,
           controller.signal,
-          omdbErrorSchema,
+          OmdbErrorSchema,
           'Failed to load movie details',
         );
         setMovie(data);
