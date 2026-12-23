@@ -1,14 +1,7 @@
-import type { Movie } from '../types';
+import type { SearchResultsProps } from '../types';
 import Loader from './Loader';
 import ErrorMessage from './ErrorMessage';
 import MovieList from './MovieList';
-
-type SearchResultsProps = {
-  movies: Movie[];
-  isLoading: boolean;
-  error: string;
-  onSelect: (id: string) => void;
-};
 
 const SearchResults = ({
   movies,
