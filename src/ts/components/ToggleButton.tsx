@@ -5,7 +5,7 @@ const ToggleButton = ({
   onToggle,
   label,
   controlsId,
-}: ToggleButtonProps & { controlsId: string }) => {
+}: ToggleButtonProps) => {
   return (
     <button
       type="button"

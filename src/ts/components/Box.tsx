@@ -33,7 +33,7 @@ const Box = ({
         label={label.toLowerCase()}
         controlsId={contentId}
       />
-      <div id={contentId} hidden={!isOpen}>
+      <div id={contentId} className={isOpen ? '' : 'hidden-item'}>
         {children}
       </div>
     </section>
