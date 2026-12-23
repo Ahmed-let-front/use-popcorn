@@ -8,9 +8,9 @@ import Box from './components/Box';
 import SearchResults from './components/SearchResults';
 import WatchedPanel from './components/WatchedPanel';
 import useMovies from './hooks/useMovies';
+import { EMPTY_MOVIES } from './config';
 
 const App = () => {
-  const EMPTY_MOVIES: Movie[] = [];
   const [watchedOpen, setWatchedOpen] = useState(true);
 
   const [query, setQuery] = useState('');
@@ -18,8 +18,10 @@ const App = () => {
 
   const { error, isLoading, movies } = useMovies(query, EMPTY_MOVIES);
 
+  const trimmedQuery = query.trim();
+
   const noResults =
-    query.trim().length >= 3 && !isLoading && !error && movies.length === 0;
+    trimmedQuery.length >= 3 && !isLoading && !error && movies.length === 0;
 
   const handleChangeQuery = (value: string) => {
     setQuery(value);
@@ -32,7 +34,7 @@ const App = () => {
   };
 
   const handleCloseMovie = () => setSelectedId(null);
-  const trimmedQuery = query.trim();
+
   return (
     <>
       <Header
