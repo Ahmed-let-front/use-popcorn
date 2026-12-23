@@ -1,7 +1,7 @@
 import type { HeaderProps } from '../types';
 import Logo from './Logo';
 
-const Header = ({ children, count }: HeaderProps & { count: number }) => {
+const Header = ({ children, count, message }: HeaderProps) => {
   return (
     <header
       aria-label="Site header"
@@ -14,7 +14,18 @@ const Header = ({ children, count }: HeaderProps & { count: number }) => {
           className="text-2xl md:text-3xl whitespace-nowrap shrink-0"
           aria-live="polite"
         >
-          Found <strong>{count}</strong> results
+          {count !== null ? (
+            <p
+              className="text-2xl md:text-3xl whitespace-nowrap shrink-0"
+              aria-live="polite"
+            >
+              Found <strong>{count}</strong> results
+            </p>
+          ) : message ? (
+            <p className="text-2xl md:text-3xl whitespace-nowrap shrink-0 text-white/70 font-normal">
+              {message}
+            </p>
+          ) : null}
         </p>
       </div>
     </header>
