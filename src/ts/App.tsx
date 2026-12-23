@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import type { Movie } from './types';
 import Header from './components/Header';
 import SearchBar from './components/SearchBar';
 import Main from './components/Main';
