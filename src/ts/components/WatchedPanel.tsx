@@ -1,8 +1,12 @@
-import type { MovieWatched, WatchedPanelProps } from '../types';
+import {
+  watchedListSchema,
+  type MovieWatched,
+  type WatchedPanelProps,
+} from '../types';
 import MovieDetails from './MovieDetails';
 import WatchedSummary from './WatchedSummary';
 import WatchedList from './WatchedList';
-import useLocalStorageState from '../hooks/useLoacalStorageState';
+import useLocalStorageState from '../hooks/useLocalStorageState';
 
 const WatchedPanel = ({
   selectedId,
@@ -12,6 +16,7 @@ const WatchedPanel = ({
   const [watched, setWatched] = useLocalStorageState<MovieWatched[]>(
     [],
     'WatchedList',
+    watchedListSchema,
   );
 
   const addWatched = (movie: MovieWatched) => {
