@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { z } from 'zod';
+import { isHttpPosterUrl } from './helpers';
 
 export type Url = `https://${string}` | `http://${string}`;
 type PosterFallbackTag = 'div' | 'p';
@@ -75,15 +76,6 @@ export interface MovieDetailsProps {
   onCloseMovie(): void;
 }
 
-const isHttpPosterUrl = (value: string): boolean => {
-  try {
-    const { protocol } = new URL(value);
-    return protocol === 'http:' || protocol === 'https:';
-  } catch {
-    return false;
-  }
-};
-
 const SafePosterSchema = z.union([
   z
     .url()
@@ -94,7 +86,7 @@ const SafePosterSchema = z.union([
 
 export const MovieDetailsSchema = z.object({
   Title: z.string(),
-  Poster: SafePosterSchema.transform(val => val as Url | 'N/A'),
+  Poster: SafePosterSchema,
   Runtime: z.string(),
   imdbRating: z.string(),
   Plot: z.string(),
@@ -153,13 +145,12 @@ export const MovieWatchedSchema = z.object({
 
 export const WatchedListSchema = z.array(MovieWatchedSchema);
 
-export const MovieSearchItemSchema = z
-  .object({
-    Title: z.string(),
-    Year: z.string(),
-    imdbID: z.string(),
-    Poster: SafePosterSchema,
-  });
+export const MovieSearchItemSchema = z.object({
+  Title: z.string(),
+  Year: z.string(),
+  imdbID: z.string(),
+  Poster: SafePosterSchema,
+});
 
 export const MovieSearchResponseSchema = z.object({
   Search: z.array(MovieSearchItemSchema),
