@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import type { z } from 'zod';
-import { API_KEY_OMDB, API_URL_OMBD } from '../config';
+import { API_KEY_OMDB, API_URL_OMDB } from '../config';
 import { Ajax } from '../helpers';
+import { omdbErrorSchema } from '../types';
 
 const useMovie = <T>(
   selectedId: string,
@@ -32,16 +33,13 @@ const useMovie = <T>(
         setIsLoading(true);
         setError('');
         const data = await Ajax(
-          `${API_URL_OMBD}/?apikey=${API_KEY_OMDB}&i=${encodeURIComponent(selectedId)}`,
+          `${API_URL_OMDB}/?apikey=${API_KEY_OMDB}&i=${encodeURIComponent(selectedId)}`,
+          schemaRef.current,
           controller.signal,
+          omdbErrorSchema,
+          'Failed to load movie details',
         );
-        const result = schemaRef.current.safeParse(data);
-        if (!result.success) {
-          setError('Failed to load movie details');
-          setMovie(initialRef.current);
-          return;
-        }
-        setMovie(result.data);
+        setMovie(data);
       } catch (err) {
         if (err instanceof Error && err.name === 'AbortError') return;
         if (!controller.signal.aborted) {
