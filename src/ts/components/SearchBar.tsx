@@ -12,7 +12,6 @@ const SearchBar = ({ query, onChangeQuery }: SearchBarProps) => {
   useKey('Enter', () => {
     if (document.activeElement === inputEl.current) return;
     inputEl.current?.focus();
-    onChangeQuery('');
   });
 
   return (

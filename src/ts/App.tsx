@@ -1,3 +1,5 @@
+import type { Movie } from './types';
+
 import { useState } from 'react';
 import Header from './components/Header';
 import SearchBar from './components/SearchBar';
@@ -8,18 +10,26 @@ import WatchedPanel from './components/WatchedPanel';
 import useMovies from './hooks/useMovies';
 
 const App = () => {
+  const EMPTY_MOVIES: Movie[] = [];
+  const [watchedOpen, setWatchedOpen] = useState(true);
+
   const [query, setQuery] = useState('');
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
-  const { error, isLoading, movies } = useMovies(query, []);
+  const { error, isLoading, movies } = useMovies(query, EMPTY_MOVIES);
+
+  const noResults =
+    query.trim().length >= 3 && !isLoading && !error && movies.length === 0;
 
   const handleChangeQuery = (value: string) => {
     setQuery(value);
     setSelectedId(null);
   };
 
-  const handleSelect = (id: string) =>
+  const handleSelect = (id: string) => {
     setSelectedId(prev => (prev === id ? null : id));
+    setWatchedOpen(true);
+  };
 
   const handleCloseMovie = () => setSelectedId(null);
 
@@ -44,11 +54,16 @@ const App = () => {
             movies={movies}
             isLoading={isLoading}
             error={error}
+            noResults={noResults}
             onSelect={handleSelect}
           />
         </Box>
 
-        <Box label="Watched movies">
+        <Box
+          label="Watched movies"
+          isOpen={watchedOpen}
+          onToggle={() => setWatchedOpen(open => !open)}
+        >
           <WatchedPanel
             selectedId={selectedId}
             onSelect={handleSelect}

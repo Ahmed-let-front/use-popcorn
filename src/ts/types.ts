@@ -21,17 +21,20 @@ export interface HeaderProps {
 export interface ToggleButtonProps {
   isOpen: boolean;
   label: string;
+  controlsId: string;
   onToggle: () => void;
 }
 
 export interface BoxProps {
   label: string;
   children: ReactNode;
+  isOpen?: boolean;
+  onToggle?: () => void;
 }
 
 export interface MovieListProps {
   movies: Movie[];
-  onChangeSelectedId(pram: string): void;
+  onChangeSelectedId(param: string): void;
 }
 
 export interface MainProps {
@@ -62,13 +65,13 @@ export interface ErrorMessageProps {
 
 export interface SearchBarProps {
   query: string;
-  onChangeQuery(pram: string): void;
+  onChangeQuery(param: string): void;
 }
 
 export interface MovieDetailsProps {
   selectedId: string;
   watched: MovieWatched[];
-  onChangeWatched(pram: MovieWatched): void;
+  onChangeWatched(param: MovieWatched): void;
   onCloseMovie(): void;
 }
 
@@ -116,11 +119,11 @@ export interface WatchedProps {
 }
 
 export interface WatchedListProps extends WatchedProps {
-  onDelMovie(pram: string): void;
-  onChangeSelectedId(pram: string): void;
+  onDelMovie(param: string): void;
+  onChangeSelectedId(param: string): void;
 }
 
-export type ShortcutKey = 'Escape' | 'Enter' | (string & {});
+export type ShortcutKey = 'Escape' | 'Enter';
 
 export interface WatchedPanelProps {
   selectedId: string | null;
@@ -139,8 +142,8 @@ export interface MoviePosterProps {
   fallbackClassName?: string;
 }
 
-export const movieWatchedSchema = z.object({
-  imdbRating: z.union([z.number(), z.string()]),
+export const MovieWatchedSchema = z.object({
+  imdbRating: z.union([z.number(), z.literal('N/A')]),
   userRating: z.number(),
   runtime: z.number().nullable(),
   title: z.string(),
@@ -148,32 +151,23 @@ export const movieWatchedSchema = z.object({
   poster: SafePosterSchema,
 });
 
-export const watchedListSchema = z.array(movieWatchedSchema);
+export const WatchedListSchema = z.array(MovieWatchedSchema);
 
-export type watchedList = z.infer<typeof watchedListSchema>;
-
-export const movieSearchItemSchema = z
+export const MovieSearchItemSchema = z
   .object({
     Title: z.string(),
     Year: z.string(),
     imdbID: z.string(),
-    Type: z.string(),
     Poster: SafePosterSchema,
-  })
-  .transform(item => ({
-    imdbID: item.imdbID,
-    Title: item.Title,
-    Year: item.Year,
-    Poster: item.Poster,
-  }));
+  });
 
-export const movieSearchResponseSchema = z.object({
-  Search: z.array(movieSearchItemSchema),
+export const MovieSearchResponseSchema = z.object({
+  Search: z.array(MovieSearchItemSchema),
   totalResults: z.string().optional(),
   Response: z.literal('True'),
 });
 
-export const omdbErrorSchema = z.object({
+export const OmdbErrorSchema = z.object({
   Response: z.literal('False'),
   Error: z.string().trim().min(1).optional(),
 });
@@ -182,5 +176,6 @@ export interface SearchResultsProps {
   movies: Movie[];
   isLoading: boolean;
   error: string;
+  noResults: boolean;
   onSelect: (id: string) => void;
 }

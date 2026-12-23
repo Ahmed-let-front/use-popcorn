@@ -1,9 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
-import { API_KEY_OMDB, API_URL_OMDB, DEBOUNCE_MS } from '../config';
+import {
+  API_KEY_OMDB,
+  API_URL_OMDB,
+  DEBOUNCE_MS,
+  NOT_FOUND_MESSAGE,
+} from '../config';
 import { Ajax } from '../helpers';
 import {
-  movieSearchResponseSchema,
-  omdbErrorSchema,
+  MovieSearchResponseSchema,
+  OmdbErrorSchema,
   type Movie,
 } from '../types';
 
@@ -36,16 +41,25 @@ const useMovies = (query: string, initState: Movie[]) => {
 
         const data = await Ajax(
           `${API_URL_OMDB}/?apikey=${API_KEY_OMDB}&s=${encodeURIComponent(trimmedQuery)}`,
-          movieSearchResponseSchema,
+          MovieSearchResponseSchema,
           controller.signal,
-          omdbErrorSchema,
+          OmdbErrorSchema,
         );
 
-        setMovies(data.Search ?? initRef.current);
+        setMovies(data.Search);
       } catch (err) {
         if (controller.signal.aborted) return;
         if (err instanceof Error && err.name === 'AbortError') return;
-        setError(err instanceof Error ? err.message : String(err));
+
+        const message = err instanceof Error ? err.message : String(err);
+
+        if (message === NOT_FOUND_MESSAGE) {
+          setMovies([]);
+          setError('');
+          return;
+        }
+
+        setError(message);
       } finally {
         if (!controller.signal.aborted) {
           setIsLoading(false);
