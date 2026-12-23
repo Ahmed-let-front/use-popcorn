@@ -11,6 +11,7 @@ const useKey = (key: ShortcutKey, action: () => void) => {
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
+      if (!e.key) return;
       if (e.key.toLowerCase() === cleanKey) {
         actionRef.current();
       }
