@@ -25,7 +25,6 @@ Search OMDb as you type, cancel in-flight requests with AbortController, validat
 ### Intentional UX
 
 - **Search on `Enter`:** Pressing `Enter` explicitly submits the movie query instead of firing requests on every keystroke.
-- **Collapsible `Box` panels:** Each panel toggles independently so users can keep search results and watched details visible or collapsed on demand.
 
 ### Known Limitations
 
