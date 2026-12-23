@@ -12,7 +12,7 @@ const App = () => {
   const [query, setQuery] = useState('');
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
-  const { error, isLoading, movies } = useMovies<Movie[]>(query, []);
+  const { error, isLoading, movies } = useMovies(query, []);
 
   const handleChangeQuery = (value: string) => {
     setQuery(value);
@@ -26,7 +26,16 @@ const App = () => {
 
   return (
     <>
-      <Header count={movies.length}>
+      <Header
+        count={query.length >= 3 && !isLoading && !error ? movies.length : null}
+        message={
+          query.length < 3
+            ? 'No search yet'
+            : isLoading
+              ? 'Searching…'
+              : undefined
+        }
+      >
         <SearchBar query={query} onChangeQuery={handleChangeQuery} />
       </Header>
 
