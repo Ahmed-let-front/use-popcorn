@@ -22,8 +22,6 @@ Search OMDb as you type, cancel in-flight requests with AbortController, validat
 
 ## Limitations and What I'd Do Next
 
-### Intentional UX
-
 - **Search on `Enter`:** Pressing `Enter` explicitly submits the movie query instead of firing requests on every keystroke.
 
 ### Known Limitations
