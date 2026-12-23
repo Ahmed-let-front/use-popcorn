@@ -2,13 +2,22 @@ import { useState } from 'react';
 import type { BoxProps } from '../types';
 import ToggleButton from './ToggleButton';
 
-const Box = ({ label, children }: BoxProps) => {
-  const [isOpen, setIsOpen] = useState(true);
+const Box = ({
+  label,
+  children,
+  isOpen: controlledOpen,
+  onToggle,
+}: BoxProps) => {
+  const [openState, setOpenState] = useState(true);
+  const isOpen = controlledOpen ?? openState;
   const slug = label.toLowerCase().replace(/\s+/g, '-');
   const headingId = `${slug}-title`;
   const contentId = `${slug}-content`;
 
-  const handleToggle = () => setIsOpen(open => !open);
+  const handleToggle = () => {
+    setOpenState(open => !open);
+    onToggle?.();
+  };
 
   return (
     <section
@@ -24,7 +33,9 @@ const Box = ({ label, children }: BoxProps) => {
         label={label.toLowerCase()}
         controlsId={contentId}
       />
-      {isOpen && <div id={contentId}>{children}</div>}
+      <div id={contentId} hidden={!isOpen}>
+        {children}
+      </div>
     </section>
   );
 };
