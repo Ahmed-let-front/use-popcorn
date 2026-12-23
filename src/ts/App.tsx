@@ -32,13 +32,17 @@ const App = () => {
   };
 
   const handleCloseMovie = () => setSelectedId(null);
-
+  const trimmedQuery = query.trim();
   return (
     <>
       <Header
-        count={query.length >= 3 && !isLoading && !error ? movies.length : null}
+        count={
+          trimmedQuery.length >= 3 && !isLoading && !error
+            ? movies.length
+            : null
+        }
         message={
-          query.length < 3
+          trimmedQuery.length < 3
             ? 'No search yet'
             : isLoading
               ? 'Searching…'
