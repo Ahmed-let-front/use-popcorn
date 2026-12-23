@@ -38,7 +38,7 @@ const WatchedSummary = ({ watched }: WatchedProps) => {
         <p className="flex-row-sm whitespace-nowrap">
           <span aria-hidden="true">⏳</span>
           <span className="sr-only">Average runtime: </span>
-          <span>{avgRuntime} min</span>
+          <span>{avgRuntime === 'N/A' ? 'N/A' : `${avgRuntime} min`}</span>
         </p>
       </div>
     </section>
